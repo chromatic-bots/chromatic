@@ -44,7 +44,7 @@ Hosted AI requests require explicit `/consent` authorization and mandatory text 
 
 ## M6.7 test foundation
 
-See [age assurance operations](docs/age-assurance.md). /verify opens a restricted Kai test age gate; test results cannot unlock adult privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Default youth instructions are enforced in admission; full teen semantic classification, live permission and parental consent enforcement, automatic adult private routing activation, and legal review remain outstanding. Public runtime capability is implemented in M6.13, but activation remains blocked by explicit operator approval pending final policy and operational acceptance. See [public activation and rollback](docs/m613-public-release.md).
+See [age assurance operations](docs/age-assurance.md). /verify opens canonical live age assurance (pilot until approved public release); separate development test results cannot unlock live privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Hosted inference requires verified adults and AI Chat permission; general responses remain age-appropriate and adult requests are private and stateless in age-restricted channels. Under-18 support is deferred pending a separate compliance review. Final legal review remains outstanding. Public runtime capability is implemented in M6.13, but activation remains blocked by explicit operator approval pending final policy and operational acceptance. See [public activation and rollback](docs/m613-public-release.md).
 
 
 ## Release modes (M6.13)
