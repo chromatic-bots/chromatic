@@ -8,7 +8,8 @@ begin
  perform public.m69_begin_claim(u,sid::uuid);
  update public.kid_live_eligibility set state='ready',claim_nonce=null,session_id=sid where user_id=u;
  perform public.m610_sync(u,sid,clock_timestamp(),true,true,true);
- perform public.m612_preferences(u,true,'personal',true,'openai:gpt-4.1');
+ insert into public.credentials(user_id,provider,key_version,nonce,tag,ciphertext,available_models,models_checked_at) values(u,'openai',1,decode(repeat('01',12),'hex'),decode(repeat('02',16),'hex'),decode('03','hex'),array['gpt-4.1','gpt-4o'],clock_timestamp());
+ if not public.m612_preferences(u,true,'personal',true,'openai:gpt-4.1') then raise exception 'preference setup';end if;
  for c in select * from (values
  (null::text,null::text,'openai','gpt-4.1','personal'),
  ('personal',null,'openai','gpt-4.1','personal'),

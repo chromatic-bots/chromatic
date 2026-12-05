@@ -1,5 +1,5 @@
 'use server';
-import {authorize,channels,credential,db,me,logout,roles,rpc,memberships,readCredential} from '../lib/server';
+import {authorize,channels,credential,db,me,logout,roles,rpc,memberships,readCredentialSnapshot} from '../lib/server';
 import {removeLiveVerification} from '../lib/kid-live';
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
@@ -103,11 +103,26 @@ export async function providerAction(_prev:{ok:boolean;message:string;models?:st
    // Recheck permission/session after external discovery, before writing credentials.
    const current=await me();if(current.id!==u.id)throw new Error('Identity changed');if(guild)await authorize(guild);
    await db(guild?'guild_settings':'user_settings',{on_conflict:guild?'guild_id':'user_id'},'POST',guild?{guild_id:id}:{user_id:id});
-   await credential(scope,id,c.apiKey,p,c.workspaceId);revalidatePath(dashboardPath);
+   await credential(scope,id,c.apiKey,p,c.workspaceId,available);revalidatePath(dashboardPath);
    return {ok:true,message:'Credential verified and saved.',models:available};
   }
-  if(mode==='discover'){const available=await discoverModels(p,await readCredential(scope,id,p));return {ok:true,message:available.length?'Supported models returned by the provider.':'No supported models found.',models:available};}
-  if(mode==='delete'){await credential(scope,id,null,p);revalidatePath(dashboardPath);return {ok:true,message:'Credential deleted.'};}
+  if(mode==='discover'){
+   const snapshot=await readCredentialSnapshot(scope,id,p);
+   const available=await discoverModels(p,snapshot.credential);
+   const current=await me();if(current.id!==u.id)throw new Error('Identity changed');if(guild)await authorize(guild);
+   if(!await rpc<boolean>('m6122_discovery',{p_scope:scope,p_owner:id,p_provider:p,p_nonce:snapshot.nonce,p_models:available}))return {ok:false,message:'Credential changed. Check models again.'};
+   revalidatePath(dashboardPath);
+   return {ok:true,message:available.length?'Model availability refreshed.':'No supported models found for this key.',models:available};
+  }
+  if(mode==='select-model'||mode==='set-default'||mode==='clear-default'){
+   if(guild)return {ok:false,message:'Use server model settings for server-funded inference.'};
+   const selected=mode==='select-model'?String(f.get('selected_model')??''):null;
+   if(mode==='select-model'&&!validModel(p,selected))return {ok:false,message:'Select a supported model.'};
+   if(!await rpc<boolean>('m6122_select',{p_user:u.id,p_provider:p,p_action:mode==='select-model'?'select':mode==='set-default'?'default':'clear',p_model:selected}))return {ok:false,message:'Check models and select an available model first.'};
+   revalidatePath(dashboardPath);
+   return {ok:true,message:mode==='clear-default'?'Personal default cleared. Server defaults now apply.':mode==='set-default'?'Default provider saved.':'Selected model saved.'};
+  }
+  if(mode==='delete'){await credential(scope,id,null,p);revalidatePath(dashboardPath);return {ok:true,message:guild?'Credential deleted.':'Credential deleted. If it was the personal default, server default behavior is restored.'};}
   return {ok:false,message:'Invalid provider action.'};
  }catch{return {ok:false,message:'Provider operation failed. Verify your key, workspace, permissions and provider availability.'};}
 }

@@ -93,7 +93,7 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
   if(funding===null&&model===null){await reply('Choose funding, model, or both. Your personal model only applies with personal funding.');return true;}
   if(funding!==null&&!['personal','guild','default'].includes(funding))throw Error('Invalid payer');
   if(model!==null&&model!=='default'&&!modelChoices.some(x=>x.value===model)){await reply('Choose a supported model or Use server default.');return true;}
-  if(!await c.db.rpc<boolean>('m612_preferences',{p_user:user,p_set_funding:funding!==null,p_funding:funding==='default'?null:funding,p_set_model:model!==null,p_model:model==='default'?null:model}))throw Error('Preference save failed');
+  if(!await c.db.rpc<boolean>('m612_preferences',{p_user:user,p_set_funding:funding!==null,p_funding:funding==='default'?null:funding,p_set_model:model!==null,p_model:model==='default'?null:model})){await reply('Model preference not saved. Configure your key and use Check models in the dashboard, then select an available model.');return true;}
   await reply('Preferences saved. '+(funding!==null?'Funding: '+funding+'. ':'')+(model!==null?'Personal model: '+model+'. ':'')+'Server funding and model restrictions still apply.');return true;
  }
  if(name==='usage'){

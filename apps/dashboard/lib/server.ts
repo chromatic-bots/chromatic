@@ -43,22 +43,22 @@ function supabaseOrigin(){const url=env('SUPABASE_URL');if(!/^https:\/\/[a-z0-9]
 function supabaseSecret(){const secret=env('SUPABASE_SECRET_KEY');if(!secret.startsWith('sb_secret_'))throw Error('Invalid database credential');return secret;}
 export async function db<T>(table:string,params:Record<string,string>,method='GET',body?:unknown):Promise<T>{const u=new URL('/rest/v1/'+table,supabaseOrigin());for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const r=await fetch(u,{method,headers:{apikey:supabaseSecret(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('Database unavailable');return (method==='GET'?await r.json():undefined) as T;}
 const credentialScope=(scope:'user'|'guild',id:string,p:ProviderId)=>scope+':'+id+(p==='openai'?'':':'+p+':v1');
-export async function credential(scope:'user'|'guild',id:string,value:string|null,p:ProviderId='openai',workspaceId?:string){
+export async function credential(scope:'user'|'guild',id:string,value:string|null,p:ProviderId='openai',workspaceId?:string,availableModels?:string[]){
  const field=scope+'_id';if(value===null){await db('credentials',{[field]:'eq.'+id,provider:'eq.'+p},'DELETE');return;}
  const c=validateCredential(p,{apiKey:value,workspaceId});
  const e=seal(p==='openai'?c.apiKey:JSON.stringify(c),Buffer.from(env('CREDENTIAL_KEY_V1'),'base64'),credentialScope(scope,id,p));
  const hex=(s:string)=>'\\x'+Buffer.from(s,'base64').toString('hex');
- await db('credentials',{on_conflict:field+',provider'},'POST',{[field]:id,provider:p,key_version:1,nonce:hex(e.nonce),tag:hex(e.tag),ciphertext:hex(e.ciphertext)});
+ await db('credentials',{on_conflict:field+',provider'},'POST',{[field]:id,provider:p,key_version:1,nonce:hex(e.nonce),tag:hex(e.tag),ciphertext:hex(e.ciphertext),...(availableModels?{available_models:availableModels,models_checked_at:new Date().toISOString()}:{})});
 }
-export async function readCredential(scope:'user'|'guild',id:string,p:ProviderId):Promise<ProviderCredential>{
+export async function readCredentialSnapshot(scope:'user'|'guild',id:string,p:ProviderId):Promise<{credential:ProviderCredential;nonce:string}>{
  const rows=await db<{key_version:number;nonce:string;tag:string;ciphertext:string}[]>('credentials',{[scope+'_id']:'eq.'+id,provider:'eq.'+p,select:'key_version,nonce,tag,ciphertext'});
  if(rows.length!==1||rows[0].key_version!==1)throw new Error('Credential unavailable');
  const row=rows[0],decode=(v:string)=>Buffer.from(v.slice(2),'hex').toString('base64');
  const value=open({version:1,nonce:decode(row.nonce),tag:decode(row.tag),ciphertext:decode(row.ciphertext)},Buffer.from(env('CREDENTIAL_KEY_V1'),'base64'),credentialScope(scope,id,p));
- return validateCredential(p,p==='openai'?{apiKey:value}:JSON.parse(value));
+ return {credential:validateCredential(p,p==='openai'?{apiKey:value}:JSON.parse(value)),nonce:row.nonce};
 }
 
 export type Role={id:string;name:string;managed:boolean};
 export async function roles(id:string,verifiedGuilds?:Guild[]){if(verifiedGuilds){if(!/^\d{1,20}$/.test(id)||!verifiedGuilds.some(g=>g.id===id&&manageable(g)))throw new Error('Forbidden');}else await authorize(id);return discord<Role[]>('/guilds/'+id+'/roles',true);}
 
-export async function rpc<T>(name:'m5_memory'|'m5_clear_guild'|'m6_settings'|'m6_usage'|'m6_delete_account'|'m67_visibility'|'m69_begin_claim'|'m69_begin_delete'|'m612_preferences',body:Record<string,unknown>):Promise<T>{const r=await fetch(new URL('/rest/v1/rpc/'+name,supabaseOrigin()),{method:'POST',headers:{apikey:supabaseSecret(),'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('Database unavailable');return r.json() as Promise<T>;}
+export async function rpc<T>(name:'m5_memory'|'m5_clear_guild'|'m6_settings'|'m6_usage'|'m6_delete_account'|'m67_visibility'|'m69_begin_claim'|'m69_begin_delete'|'m612_preferences'|'m6122_discovery'|'m6122_select',body:Record<string,unknown>):Promise<T>{const r=await fetch(new URL('/rest/v1/rpc/'+name,supabaseOrigin()),{method:'POST',headers:{apikey:supabaseSecret(),'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('Database unavailable');return r.json() as Promise<T>;}

@@ -155,8 +155,16 @@ const resetCommand=new SlashCommandBuilder().setName('reset').setDescription('Cl
 async function autocomplete(i:AutocompleteInteraction){
  if(i.commandName==='preferences'){
   const focused=i.options.getFocused(true),q=String(focused.value).toLowerCase().trim();
-  const reset={name:'Use server default',value:'default'};
-  await i.respond(i.guildId&&allowed(i.guildId,i.user.id)&&!stopping&&focused.name==='model'?[...(!q||reset.name.toLowerCase().includes(q)?[reset]:[]),...catalogSuggestions(q)].slice(0,25):[]).catch(()=>{});return;
+  if(!i.guildId||!allowed(i.guildId,i.user.id)||stopping||focused.name!=='model'||activeSuggestions>=8){await i.respond([]).catch(()=>{});return;}
+  activeSuggestions++;
+  try{
+   const reset={name:'Use server default',value:'default'};
+   const rows=await db.rows<{provider:string;available_models:string[]|null}>('credentials',{user_id:i.user.id},{select:'provider,available_models',quiet:true,signal:AbortSignal.timeout(1700)});
+   const available=new Set(rows.flatMap(row=>(row.available_models??[]).map(m=>row.provider+':'+m)));
+   const choices=catalogSuggestions(q,available);
+   await i.respond([...(!q||reset.name.toLowerCase().includes(q)?[reset]:[]),...choices].slice(0,25)).catch(()=>{});
+  }catch{await i.respond([]).catch(()=>{});}finally{activeSuggestions--;}
+  return;
  }
  if(i.commandName==='config'){
   const allowedAdmin=!!i.guildId&&allowed(i.guildId,i.user.id)&&!stopping&&i.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
