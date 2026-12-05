@@ -415,3 +415,7 @@ Owner accepted provider-level defaults and approved public-release architecture.
 
 ### Prelaunch typography refinement
 Owner approved Satoshi 660 for titles/headings, Satoshi 720 for the Chromatic wordmark, and Switzer 410 for all other first-party website text. Use official ITF Fontshare variable WOFF2, self-host in built dashboard, do not commit proprietary font binaries or use substitute fonts. Build fails if official variable assets cannot be downloaded/validated. Existing logo icon, layouts, theme, runtime and release gates unchanged. Third-party hosted verification frames remain outside CSS control. Browser acceptance pending.
+
+
+### M6.14.1 — safety hardening (implementation; live acceptance pending)
+Owner confirmed all M6.13 tests passed and reported overly explicit public reproductive-health answer on personal GPT-4.1. Harden both generation profiles within reserved SQL byte budget, clarify mixed-age criteria, add a second standalone publication assessment for all ordinary general candidate outputs and bounded live synthetic semantic evaluation. Preserve single conversational inference, universal blocks, eligibility, private adult routing and $10 estimated moderation cap. No migrations or environment changes. See docs/m6141-safety.md; public launch blocked until live acceptance and subsequent compliance milestones. M6.14.2 provider/platform review; M6.14.3 legal notices and assent; M6.14.4 operations; M6.14.5 listing/final audit.

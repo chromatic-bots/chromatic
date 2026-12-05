@@ -19,7 +19,7 @@ import {moderationInputs} from '../../../packages/moderation/index.ts';
 import {noteSafetyAvailability,prefixFailure} from './safety-health.ts';
 import {budgetedSafetyTransport,attemptLimiter} from '../../../packages/moderation/budget.ts';
 import {safetyDiagnostic} from '../../../packages/moderation/diagnostics.ts';
-import {evaluateSafety,safetyDelivery,SAFETY_POLICY_VERSION,type SafetyDecision,type SafetyContent,type Stage} from '../../../packages/moderation/context.ts';
+import {evaluateForDelivery,safetyDelivery,SAFETY_POLICY_VERSION,type SafetyDecision,type SafetyContent,type Stage} from '../../../packages/moderation/context.ts';
 import {chunks,containsLikelyKey} from './policy.ts';
 import {formatResponse} from './response-length.ts';
 import {deliverSlashResponse,publicResponseAllowed,responseAudience,DeliveryWithheld} from './response-delivery.ts';
@@ -64,14 +64,14 @@ async function recordSafety(request:string,stage:'input'|'output',outcome:'block
 }
 async function safetyCheck(request:string,stage:Stage,content:SafetyContent,adultCommand=false):Promise<SafetyDecision>{
  const start=Date.now();let verdict:SafetyDecision;
- try{verdict=await evaluateSafety(process.env.CHROMATIC_MODERATION_API_KEY,stage,content,safetyTransport);}catch(error){
+ try{verdict=await evaluateForDelivery(process.env.CHROMATIC_MODERATION_API_KEY,stage,content,adultCommand,safetyTransport);}catch(error){
   noteSafetyAvailability(false);
   console.info('Safety decision',{request,stage,policy:SAFETY_POLICY_VERSION,profile:adultCommand?'verified-adult-private':'age-appropriate',decision:'unavailable',...safetyDiagnostic(error),latencyMs:Date.now()-start});
   await recordSafety(request,stage,'unavailable');
   throw new RequestError('Safety checks are temporarily unavailable. No unverified response will be delivered. '+(stage==='output'?'The provider may have charged for this request.':'Try again later.'));
  }
  noteSafetyAvailability(true);
- console.info('Safety decision',{request,stage,policy:SAFETY_POLICY_VERSION,profile:adultCommand?'verified-adult-private':'age-appropriate',decision:verdict.audience==='general'?'allow':verdict.audience==='adult'?'age-restricted':'blocked',source:verdict.source,reason:verdict.reason,flagSources:verdict.flagSources??[],historyOmitted:verdict.historyOmitted===true,categories:verdict.categories,latencyMs:Date.now()-start});
+ console.info('Safety decision',{request,stage,policy:SAFETY_POLICY_VERSION,profile:adultCommand?'verified-adult-private':'age-appropriate',decision:verdict.audience==='general'?'allow':verdict.audience==='adult'?'age-restricted':'blocked',source:verdict.source,reason:verdict.reason,flagSources:verdict.flagSources??[],historyOmitted:verdict.historyOmitted===true,audienceReviewed:verdict.audienceReviewed===true,categories:verdict.categories,latencyMs:Date.now()-start});
  if(verdict.audience==='none'||verdict.audience==='adult'&&!adultCommand)await recordSafety(request,stage,'blocked',verdict.categories);
  return verdict;
 }
@@ -127,12 +127,12 @@ async function infer(request:string,guild:string,user:string,channel:string,role
  if(containsLikelyKey(result.answer)){await recordSafety(request,'output','credential');throw new RequestError('The response was withheld because it may contain a credential. Provider charges may apply.');}
  let output=await safetyCheck(request,'output',{...safetyContent,answer:result.answer},adultCommand);
  if(output.audience==='adult'&&!adultCommand&&access.adult)throw new RequestError('This response requires /ask-adult in an age-restricted channel. Provider charges may apply.');
- if(!allowsAudience(output.audience,adultCommand,access))throw new RequestError('The response was withheld by Chromatic safety checks. Provider charges may apply. Contact support@chromatic.bot to raise a concern.');
+ if(!allowsAudience(output.audience,adultCommand,access)||(!adultCommand&&output.audienceReviewed!==true))throw new RequestError('The response was withheld by Chromatic safety checks. Provider charges may apply. Contact support@chromatic.bot to raise a concern.');
  const footer='\n\n— '+(a.funding==='personal'?'Personal':'Server')+' API key · '+providerNames[a.provider]+' / '+a.model;
  const display=formatResponse(result.answer,footer,a.response_char_limit);
  if(display.truncated){
   const shortened=await safetyCheck(request,'output',{...safetyContent,answer:display.body},adultCommand);
-  if(!allowsAudience(shortened.audience,adultCommand,access))throw new RequestError('The shortened response was withheld by Chromatic safety checks. Provider charges may apply.');
+  if(!allowsAudience(shortened.audience,adultCommand,access)||(!adultCommand&&shortened.audienceReviewed!==true))throw new RequestError('The shortened response was withheld by Chromatic safety checks. Provider charges may apply.');
   if(responseAudience(output,shortened)==='adult')output={...output,audience:'adult'};
  }
  await verifyAccess(guild,user,access,adultCommand,usedMemory);

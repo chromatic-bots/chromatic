@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {accessFor,allowsAudience,checkUnchanged,getLiveEligibility,liveBackend,inferenceInstructions,EligibilityDenied} from '../packages/moderation/live-eligibility.ts';
+import {accessFor,allowsAudience,checkUnchanged,getLiveEligibility,liveBackend,inferenceInstructions,ADMISSION_SAFETY_PREFIX,GENERAL_INSTRUCTIONS,ADULT_INSTRUCTIONS,EligibilityDenied} from '../packages/moderation/live-eligibility.ts';
 import {sessionEligibility} from '../packages/moderation/age.ts';
 const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 const row={state:'ready',session_id:id,challenge_id:null};
@@ -31,9 +31,16 @@ test('production lookup uses fixed live host, credential and matching session',a
  await assert.rejects(getLiveEligibility(id,env,async()=>Response.json({...adult,sessionId:'wrong'})),EligibilityDenied);
  await assert.rejects(getLiveEligibility(id,env,async()=>new Response('',{status:503})),EligibilityDenied);
 });
-test('adult instructions retain universal prefix, reject unexpected policy and fit original quota',()=>{
- const original='Universal safeguards remain. For all audiences use age-appropriate educational language; avoid romantic AI companionship, graphic violence, harmful dieting, gambling, substance use facilitation, dangerous challenges and emotional dependency. Do not solicit sensitive personal information.\n\nCustom instructions';
- assert.equal(inferenceInstructions(original,false),original);
- const next=inferenceInstructions(original,true);assert.ok(next.startsWith('Universal safeguards remain. '));assert.ok(next.endsWith('\n\nCustom instructions'));assert.ok(Buffer.byteLength(next)<=Buffer.byteLength(original));
- assert.throws(()=>inferenceInstructions('Unknown policy',true));
+test('both profiles harden the known admission prefix without exceeding reserved bytes',()=>{
+ const original=ADMISSION_SAFETY_PREFIX+'\n\nCustom instructions';
+ assert.equal(inferenceInstructions(original,false),GENERAL_INSTRUCTIONS+'\n\nCustom instructions');
+ assert.match(GENERAL_INSTRUCTIONS,/Mixed-age audience/);
+ assert.match(GENERAL_INSTRUCTIONS,/no explicit sexual mechanics/);
+ assert.equal(inferenceInstructions(original,true),ADULT_INSTRUCTIONS+'\n\nCustom instructions');
+ for(const adult of [false,true]){
+  const next=inferenceInstructions(original,adult);
+  assert.ok(next.startsWith('Safety overrides'));assert.ok(Buffer.byteLength(next)<=Buffer.byteLength(original));
+  assert.throws(()=>inferenceInstructions('Unknown policy',adult));
+  assert.throws(()=>inferenceInstructions('Unknown policy\n\n'+ADMISSION_SAFETY_PREFIX,adult));
+ }
 });

@@ -55,3 +55,7 @@ Logs add coarse reason, flag sources and history-omitted indicator, not raw text
 
 ### M6.12 estimated budget
 Paid contextual classification and synthetic operator probes use a service-role-only atomic monthly estimate before dispatch. Default $10 UTC calendar month, no refund for failed/ambiguous calls. Free baseline still runs; no fail-open. See docs/m612-readiness.md for estimate assumptions, inspection, kill switch and provider budget caveats.
+
+
+## M6.14.1 — publication safety
+See [audience safety hardening](m6141-safety.md). Ordinary output now requires a separate affirmative general-audience publication review after full-context assessment, including shortened output. This adds a paid classifier call per general candidate ordinary output, under the unchanged estimated monthly cap. No relaxation of universal blocks; no private ordinary /ask bypass. Run the bounded live semantic evaluation in beta before launch. Earlier statements about maximum two contextual calls describe historical implementation only.
