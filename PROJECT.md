@@ -398,3 +398,5 @@ Production migration 20261205193359_m612_model_catalog applied after CI run 4756
 
 ### M6.12 personal default model
 Personal funding supports one saved provider/model preference across servers. Explicit model or Server default takes precedence; guild funding retains server default unless explicitly overridden. No preference uses server default. Disallowed preference fails closed instead of silently switching model/key. Set via personal dashboard or /preferences model. Mandatory moderation remains separate; one selected inference call, no fallback. SQL routing regression covers single reservation and duplicates. Live acceptance pending.
+
+Production migration 20261205202120_m612_personal_default applied following successful CI 47564792847. Production postflight confirms the preference column and service-only RPC access; existing users retain server default behavior until setting a preference. VPS and live acceptance pending.

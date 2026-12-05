@@ -107,3 +107,5 @@ Production migration 20261205193359_m612_model_catalog applied after CI run 4756
 
 ### Personal default acceptance
 Set preferred personal model to OpenAI GPT-4.1 while server default is Haiku. With both approved, omitted model on personal funding uses GPT-4.1; explicit Haiku and Server default use Haiku; guild funding uses server default. Clear preference to restore server default. If personal preference is not approved by a server, request fails without provider inference. Confirm provider footer and usage in each account; safety processing remains separate. Apply migration and rebuild bot before live testing.
+
+Production migration 20261205202120_m612_personal_default applied following successful CI 47564792847. Production postflight confirms the preference column and service-only RPC access; existing users retain server default behavior until setting a preference. VPS and live acceptance pending.
