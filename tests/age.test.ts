@@ -87,7 +87,7 @@ test('production test routes stay closed even with old credentials; open live ac
  assert.equal(kidTester('123',{...testEnv,VERCEL_ENV:'production'}),false);
  assert.equal(kidTester('123',{...testEnv,DASHBOARD_URL:'https://chromatic.bot'}),false);
  assert.equal(kidTester('123',{...testEnv,KID_TEST_ENABLED:'false'}),false);
- assert.equal(kidLiveTester('456',{KID_LIVE_ENABLED:'true',KID_LIVE_ACCESS:'all'}),true);
+ assert.equal(kidLiveTester('456',{KID_LIVE_ENABLED:'true',KID_LIVE_ACCESS:'all'}),false);
  assert.equal(kidLiveTester('456',{KID_LIVE_ENABLED:'false',KID_LIVE_ACCESS:'all'}),false);
  assert.equal(kidLiveTester('bad',{KID_LIVE_ENABLED:'true',KID_LIVE_ACCESS:'all'}),false);
  assert.equal(kidLiveTester('456',{KID_LIVE_ENABLED:'true'}),false);

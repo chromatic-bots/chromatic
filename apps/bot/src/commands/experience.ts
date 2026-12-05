@@ -68,7 +68,7 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
  const reply=async(s:string)=>{await i.editReply({content:text(s),allowedMentions:noMentions});};
  const admin=adminCommands.has(name)||name==='usage'&&i.options.getString('scope')==='server';
  if(admin&&!await liveAdmin(i)){await reply('Manage Server permission is required.');return true;}
- if(name==='verify'){await i.editReply({content:'Hosted beta requires live adult verification and AI Chat permission. Adult-only requests require /ask-adult in an age-restricted channel. Test results never unlock adult privileges.',components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Age & permissions',site+'/verify'))],allowedMentions:noMentions});return true;}
+ if(name==='verify'){await i.editReply({content:'Hosted inference requires live adult verification and AI Chat permission. Adult-only requests require /ask-adult in an age-restricted channel. Test results never unlock adult privileges.',components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Age & permissions',site+'/verify'))],allowedMentions:noMentions});return true;}
  if(name==='report'){await reply('Report Chromatic abuse or inappropriate output privately to support@chromatic.bot. Include the Discord message link, approximate time and brief description when safe. Do not forward illegal material, API keys or sensitive transcripts. Use Discord reporting for violations of its rules. Appeals about blocked requests or suspensions may use the same email.');return true;}
  if(name==='consent'){
   const accept=i.options.getBoolean('accept');
@@ -79,7 +79,7 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
  }
  if(name==='help'){await i.editReply(help(c,user,await liveAdmin(i).catch(()=>false)));return true;}
  if(name==='ping'){await reply('Chromatic is responding. Discord gateway heartbeat: '+Math.max(0,Math.round(c.client.ws.ping))+' ms.');return true;}
- if(name==='about'){await i.editReply({content:'chromatic · Discord release candidate\nOpen source (AGPL-3.0-only). BYOK AI access; provider charges are separate. Runtime: '+c.mode,components:[buttons(c)],allowedMentions:noMentions});return true;}
+ if(name==='about'){await i.editReply({content:'chromatic · Discord AI assistant\nOpen source (AGPL-3.0-only). BYOK AI access; provider charges are separate. Runtime: '+c.mode,components:[buttons(c)],allowedMentions:noMentions});return true;}
  if(name==='invite'||name==='dashboard'||name==='support'||name==='privacy'){
   const messages:Record<string,string>={invite:'Invite Chromatic using least-privilege permissions. Hosted access is subject to release mode.',dashboard:'Manage your account, providers and servers on the authenticated website.',support:'Get help via the support server or contact support@chromatic.bot privately for support, privacy, abuse or security concerns. Never send API keys or post private information publicly.',privacy:'Prompts, instructions and selected context go to OpenAI for mandatory safety checks even for Claude; generated output is also checked. The selected provider receives inference. Use /consent to review or authorize. Optional saved context expires after 24 hours; Discord messages are not deleted by memory commands. Private contact: support@chromatic.bot. See the Privacy Notice and Terms of Service: '+site+'/terms'};
   await i.editReply({content:messages[name],components:[buttons(c)],allowedMentions:noMentions});return true;

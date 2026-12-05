@@ -1,6 +1,6 @@
 # Chromatic Discord command reference (M6.5)
 
-Chromatic is an AI access service, not a source of free provider credits. API keys belong in the authenticated dashboard, never a Discord message, command, or modal. Provider requests may incur charges. Hosted preview and beta restrictions still apply. All commands are server-only.
+Chromatic is an AI access service, not a source of free provider credits. API keys belong in the authenticated dashboard, never a Discord message, command, or modal. Provider requests may incur charges. Hosted release mode restrictions apply until explicit public activation. All commands are server-only.
 
 ## Getting started
 
@@ -76,7 +76,10 @@ Advanced analytics, credential editing, private account deletion and future bill
 
 ## M6.7 test foundation
 
-See [age assurance operations](age-assurance.md). /verify opens a restricted Kai test age gate; test results cannot unlock adult privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Default youth instructions are enforced in admission; full teen semantic classification, live permission and parental consent enforcement, automatic adult private routing activation, and legal review remain outstanding. Public runtime is blocked pending these gates. Production migration and live tests pending.
+See [age assurance operations](age-assurance.md). /verify opens a restricted Kai test age gate; test results cannot unlock adult privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Default youth instructions are enforced in admission; full teen semantic classification, live permission and parental consent enforcement, automatic adult private routing activation, and legal review remain outstanding. Public runtime capability is implemented but activation requires explicit M6.15 approval after final policy review. See [release runbook](m613-public-release.md).
 
 ### M6.11.1
 /verify opens production age assurance; /verify/live redirects there. /ask-adult stays age-restricted and ephemeral. /config limits limit:response_char_limit value:4000 configures the total response character budget (2,000–10,000, default 2,000), including the footer. The provider output token limit is separate. Long answers may be shortened and messages are split at natural boundaries where practical; code blocks crossing message boundaries may not render as a single block.
+
+
+M6.13: /verify opens canonical live verification (pilot until approved public release). All hosted inference requires live adult verification, AI Chat permission and processing consent. /preferences model configures the personal default using an available model; server funding uses administrator settings. Public slash commands are guild-install only. Existing settings and safety controls remain in force.

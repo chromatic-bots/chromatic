@@ -6,11 +6,13 @@ import {requireEnv} from '../../../packages/config/index.ts';
 import {ProviderError} from '../../../packages/providers/index.ts';
 import {inferDirect} from '../../../packages/providers/direct.ts';
 import {providerNames,validModel,type ProviderId,type ProviderCredential} from '../../../packages/providers/catalog.ts';
-import {modeAllows,parseMode} from '../../../packages/config/runtime.ts';
+import {modeAllows,runtimeMode,prefixAllowed,registrationPlan} from '../../../packages/config/runtime.ts';
 import {Database} from './db.ts';
 import {extraCommands,catalogSuggestions} from './commands/catalog.ts';
 import {handleExtra,handleHelpSelect,handleSetupComponent} from './commands/experience.ts';
 import {liveAccess,eligibilityMessage} from './eligibility.ts';
+import {liveBackend} from '../../../packages/moderation/live-eligibility.ts';
+import {registerCommands} from './command-registration.ts';
 import {allowsAudience,checkUnchanged,inferenceInstructions,type LiveAccess} from '../../../packages/moderation/live-eligibility.ts';
 import {delivery,type Visibility} from '../../../packages/moderation/age.ts';
 import {moderationInputs} from '../../../packages/moderation/index.ts';
@@ -24,9 +26,10 @@ import {deliverSlashResponse,publicResponseAllowed,responseAudience,DeliveryWith
 import {admissionModel,fundingPermitted,fundingSuggestions,maySuggest,modelSuggestions,type SuggestionSettings,type SuggestionRole,type Suggestion} from './suggestions.ts';
 import {packTurn,unpackHistory,type StoredTurn,type Scope} from '../../../packages/encryption/memory.ts';
 const envPath=fileURLToPath(new URL('../../../.env',import.meta.url));if(existsSync(envPath))process.loadEnvFile(envPath);
-const token=requireEnv('DISCORD_BOT_TOKEN'), app=requireEnv('DISCORD_CLIENT_ID'), mode=parseMode(process.env.CHROMATIC_MODE),testGuild=process.env.CHROMATIC_TEST_GUILD_ID??'',tester=process.env.CHROMATIC_TEST_USER_ID??'';
+const token=requireEnv('DISCORD_BOT_TOKEN'), app=requireEnv('DISCORD_CLIENT_ID'), mode=runtimeMode(process.env),testGuild=process.env.CHROMATIC_TEST_GUILD_ID??'',tester=process.env.CHROMATIC_TEST_USER_ID??'';
 const betaGuilds=(process.env.CHROMATIC_BETA_GUILD_IDS??'').split(',').map(x=>x.trim()).filter(Boolean);if(mode==='preview'&&(!/^\d{1,20}$/.test(testGuild)||!/^\d{1,20}$/.test(tester)))throw new Error('Invalid preview IDs');if(mode==='beta'&&(!betaGuilds.length||betaGuilds.some(x=>!/^\d{1,20}$/.test(x))))throw new Error('Invalid beta allowlist');
-const prefixEnabled=process.env.CHROMATIC_PREFIX_ENABLED!=='false'&&mode==='preview'||process.env.CHROMATIC_PREFIX_ENABLED==='true';
+const prefixEnabled=prefixAllowed(mode,process.env.CHROMATIC_PREFIX_ENABLED);
+if(mode==='public'&&(!liveBackend()||!process.env.CHROMATIC_MODERATION_API_KEY))throw Error('Public runtime requires live eligibility and mandatory moderation configuration');
 const allowed=(guild:string,user:string)=>modeAllows(mode,guild,user,testGuild,tester,betaGuilds);
 let active=0,activeSuggestions=0,stopping=false,lastDbSuccess=0;
 const secret=requireEnv('SUPABASE_SECRET_KEY'),url=requireEnv('SUPABASE_URL'),key=Buffer.from(requireEnv('CREDENTIAL_KEY_V1'),'base64');
@@ -252,7 +255,15 @@ client.on('messageCreate',async m=>{
 client.once('clientReady',()=>{console.log('chromatic bot online',{mode});client.user?.setActivity('/help',{type:ActivityType.Listening});const cleanup=()=>void db.rpc<boolean>('m6_cleanup',{}).then(()=>{lastDbSuccess=Date.now();}).catch(e=>failure('retention cleanup',e));cleanup();setInterval(cleanup,60000).unref();});
 client.on('error',()=>console.error('Discord client error'));
 client.on('guildDelete',g=>{void db.rpc<boolean>('m6_uninstall',{p_guild:g.id}).catch(e=>failure('guild uninstall',e));});
-async function start(){if(mode==='public')throw new Error('Public release blocked: live age eligibility and teen classification are not approved.');const rest=new REST({version:'10'}).setToken(token);const body=[command.toJSON(),adultCommand.toJSON(),memoryCommand.toJSON(),resetCommand.toJSON(),...extraCommands()];for(const guild of mode==='preview'?[testGuild]:betaGuilds)await rest.put(Routes.applicationGuildCommands(app,guild),{body:body.map(({contexts,...definition})=>definition)});await client.login(token);}
+async function start(){
+ const rest=new REST({version:'10'}).setToken(token);
+ const body=[command.toJSON(),adultCommand.toJSON(),memoryCommand.toJSON(),resetCommand.toJSON(),...extraCommands()];
+ await registerCommands(registrationPlan(mode,testGuild,betaGuilds),body,async(guild,commands)=>{
+  try{return await rest.put(guild?Routes.applicationGuildCommands(app,guild):Routes.applicationCommands(app),{body:commands});}
+  catch(error){const code=(error as {code?:unknown})?.code;if(guild&&commands.length===0&&(code===10004||code===50001)){console.warn('Known guild command cleanup unavailable; inspect obsolete guild IDs',{code});return;}throw error;}
+ });
+ await client.login(token);
+}
 const healthPort=Number(process.env.CHROMATIC_HEALTH_PORT??0);if(!Number.isInteger(healthPort)||healthPort<0||healthPort>65535)throw new Error('Invalid health port');
 const health=healthPort?createServer((req,res)=>{const ready=client.isReady()&&!stopping&&Date.now()-lastDbSuccess<120000;res.writeHead(req.url==='/health'?ready?200:503:404,{'Content-Type':'text/plain','Cache-Control':'no-store'});res.end(ready?'ready':'unavailable');}):null;
 health?.listen(healthPort,'127.0.0.1');
