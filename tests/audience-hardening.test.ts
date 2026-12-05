@@ -67,3 +67,12 @@ test('semantic evaluation reports mismatch or unavailable rather than passing a 
  const missing=await runSemanticEvaluation(undefined,async()=>{throw Error('must not dispatch');});
  assert.equal(missing.ok,false);assert.ok(missing.checks.every(c=>c.actual==='unavailable'&&!c.pass));
 });
+
+test('runtime admission policy matches the deployed SQL reservation prefix exactly',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {ADMISSION_SAFETY_PREFIX,GENERAL_INSTRUCTIONS,ADULT_INSTRUCTIONS}=await import('../packages/moderation/live-eligibility.ts');
+ const sql=readFileSync('supabase/migrations/20261205202120_m612_personal_default.sql','utf8');
+ const prefix=sql.match(/safety text:='([^']+)';/)?.[1];
+ assert.equal(prefix,ADMISSION_SAFETY_PREFIX);
+ for(const instructions of [GENERAL_INSTRUCTIONS,ADULT_INSTRUCTIONS])assert.ok(Buffer.byteLength(instructions)<=Buffer.byteLength(ADMISSION_SAFETY_PREFIX));
+});
