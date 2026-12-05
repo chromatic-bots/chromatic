@@ -5,7 +5,7 @@ begin
  insert into public.guild_settings(guild_id,enabled,provider,model,allowed_models,allowed_channels,allowed_funding,funding_source) values(g,true,'anthropic','claude-haiku-5-5',array['openai:gpt-4.1'],array[ch],'both','guild');
  insert into public.role_policies(guild_id,role_id,allowed) values(g,ro,true);
  perform public.m66_consent(u,true);
- perform public.m69_begin_claim(u,sid);
+ perform public.m69_begin_claim(u,sid::uuid);
  update public.kid_live_eligibility set state='ready',claim_nonce=null,session_id=sid where user_id=u;
  perform public.m610_sync(u,sid,clock_timestamp(),true,true,true);
  perform public.m612_preferences(u,true,'personal',true,'openai:gpt-4.1');
