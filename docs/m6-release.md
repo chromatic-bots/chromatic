@@ -113,3 +113,5 @@ Production migration 20261205202120_m612_personal_default applied following succ
 
 ### M6.12.2 provider cards acceptance
 Check models for existing personal OpenAI and Claude keys; refresh to confirm lists persist. Save a model in each, toggle one default, then switch to the other and confirm exclusivity and /profile. Change the selected model of the active provider; verify /ask uses it, explicit model overrides it, server funding still uses server default. Check model refresh/replacement and deletion on a spare credential; default deletion clears preference. Server provider discovery remains separate. Rebuild bot for updated /preferences autocomplete. Do not open public mode.
+
+Production migration 20261205203809_m6122_provider_models applied after successful implementation CI 47566423376 and subsequent isolated SQL regression checks. Production postflight preserved all three credentials (two personal), confirmed metadata columns, RLS and service-only RPC access. No existing personal defaults were set and no discovery snapshots were fabricated. Existing keys require Check models; live authenticated acceptance and VPS command update remain pending.
