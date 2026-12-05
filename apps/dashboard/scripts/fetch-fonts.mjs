@@ -23,7 +23,7 @@ async function download(font){
  const urls=[...face.matchAll(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/g)].map(m=>m[1]);
  const src=urls.find(s=>s.endsWith('.woff2'));
  if(!src)throw Error('Official WOFF2 unavailable for '+font.name);
- const url=new URL(src);
+ const url=new URL(src,'https://cdn.fontshare.com');
  if(url.origin!=='https://cdn.fontshare.com'||url.username||url.password)throw Error('Unexpected font origin');
  const bytes=Buffer.from(await (await get(url)).arrayBuffer());
  if(bytes.length<48||bytes.length>2_000_000||bytes.toString('ascii',0,4)!=='wOF2'||bytes.readUInt32BE(8)!==bytes.length)throw Error('Invalid WOFF2 for '+font.name);
