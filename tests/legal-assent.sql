@@ -16,6 +16,9 @@ begin
  if r->>'ok' is distinct from 'true' then raise exception 'approved shared funding denied %',r;end if;
  perform public.m66_consent(u,false);
  if public.m66_gate(g,u)<>'consent' then raise exception 'withdrawal bypass';end if;
+ insert into public.dashboard_sessions(session_hash,user_id,expires_at) values(repeat('a',64),u,clock_timestamp()+interval '1 hour');
+ perform public.m6_delete_account(u);
+ if exists(select 1 from public.dashboard_sessions where user_id=u) then raise exception 'account deletion left other dashboard sessions';end if;
  if has_function_privilege('anon','public.m6143_accept(text,text,boolean)','EXECUTE') or has_function_privilege('authenticated','public.m6143_server_accept(text,text,text)','EXECUTE') then raise exception 'assent ACL';end if;
 end $$;
 rollback;

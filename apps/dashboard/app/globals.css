@@ -340,3 +340,5 @@ h1,h2,h3,h4,h5,h6,[role="heading"],.graphic-title,.nav-caption,.marketing-kicker
 /* Theme the in-page SDK text as well. Cross-origin verification frames remain provider-controlled. */
 .verify-sdk :where(div,span,p,label,button,input,select,textarea,a,li,small,b,strong,summary){font-family:'Switzer'!important;font-weight:410!important}
 .verify-sdk :where(h1,h2,h3,h4,h5,h6,[role="heading"]){font-family:'Satoshi'!important;font-weight:660!important}
+
+.agreement-form{display:grid;gap:12px;margin:12px 0}.agreement-form label{display:flex;align-items:flex-start;gap:10px;line-height:1.5}.agreement-form input[type=checkbox]{width:16px;height:16px;flex:0 0 16px;margin-top:4px}.agreement-form button{justify-self:start}

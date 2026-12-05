@@ -1,3 +1,5 @@
+import {currentAssent} from '../../../../../../../packages/config/legal';
+import {dashboardPublic} from '../../../../../../../packages/config/runtime';
 import {NextRequest,NextResponse} from 'next/server';
 import {randomUUID} from 'node:crypto';
 import {me,origin,db,rpc} from '../../../../../lib/server';
@@ -18,6 +20,7 @@ export async function POST(req:NextRequest){
    return NextResponse.json({ok:true,message:'Live session removed. Complete a new age gate if needed.'});
   }
   if(!kidLiveTester(u.id))return error('Live verification is not available for this account.',403);
+  if(dashboardPublic()&&!await liveRow(u.id)&&!currentAssent((await db<{legal_version:string|null;us_declared:boolean;policy_version:string}[]>('moderation_consents',{user_id:'eq.'+u.id,select:'legal_version,us_declared,policy_version'}))[0]))return error('Accept the current agreements before starting verification.',403);
   const config=kidConfig(process.env,'live');if(!config)return error('Live verification configuration unavailable.',503);
   if('claimToken' in value){
    // Reserve a single claim before consuming a one-use token. Do not replace an existing live session.
