@@ -2,7 +2,7 @@ begin;
 do $$
 declare u text:='987654321'; s text:='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 begin
- if public.m610_gate(u,null,false,false)<>'ok' or public.m610_gate(u,null,true,false)='ok' or public.m610_gate(u,null,false,true)='ok' then raise exception 'unverified gate'; end if;
+ if public.m610_gate(u,null,false,false)='ok' or public.m610_gate(u,null,true,false)='ok' or public.m610_gate(u,null,false,true)='ok' then raise exception 'unverified gate'; end if;
  perform public.m69_begin_claim(u,'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
  if public.m610_gate(u,null,false,false)='ok' then raise exception 'pending bypass'; end if;
  update public.kid_live_eligibility set state='ready',claim_nonce=null,session_id=s,checked_at=clock_timestamp()-interval '2 minutes' where user_id=u;

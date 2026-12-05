@@ -3,7 +3,7 @@ export type LiveReference={state:string;session_id:string|null;challenge_id:stri
 export type LiveAccess={sessionId:string|null;adult:boolean;memory:boolean};
 const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export class EligibilityDenied extends Error{
- readonly reason:'pending'|'chat_disabled'|'unavailable'|'adult_required'|'changed';
+ readonly reason:'pending'|'chat_disabled'|'unavailable'|'adult_required'|'changed'|'verification_required';
  constructor(reason:EligibilityDenied['reason']){super('Live eligibility not confirmed');this.reason=reason;}
 }
 export function liveBackend(env:NodeJS.ProcessEnv=process.env){
@@ -20,8 +20,9 @@ export async function getLiveEligibility(sessionId:string,env:NodeJS.ProcessEnv=
   return sessionEligibility(raw,'live');
  }catch{throw new EligibilityDenied('unavailable');}
 }
-export function accessFor(row:LiveReference|null,e:Eligibility|null,adultCommand:boolean):LiveAccess{
+export function accessFor(row:LiveReference|null,e:Eligibility|null,adultCommand:boolean,requireVerifiedAdult=false):LiveAccess{
  if(!row){
+  if(requireVerifiedAdult)throw new EligibilityDenied('verification_required');
   if(adultCommand)throw new EligibilityDenied('adult_required');
   // Without confirmed live permission, general-only and stateless.
   return {sessionId:null,adult:false,memory:false};
@@ -30,6 +31,7 @@ export function accessFor(row:LiveReference|null,e:Eligibility|null,adultCommand
  if(!e||e.environment!=='live')throw new EligibilityDenied('unavailable');
  if(!e.chat)throw new EligibilityDenied('chat_disabled');
  const adult=adultEligible(e);
+ if(requireVerifiedAdult&&!adult)throw new EligibilityDenied('verification_required');
  if(adultCommand&&!adult)throw new EligibilityDenied('adult_required');
  return {sessionId:row.session_id,adult,memory:e.memory&&!adultCommand};
 }

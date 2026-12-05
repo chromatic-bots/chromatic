@@ -5,7 +5,7 @@ import {seal,open} from '../../../packages/encryption/index';
 export function env(n:string){const v=process.env[n];if(!v)throw new Error('Missing configuration: '+n);return v;}
 export function origin(){const u=new URL(env('DASHBOARD_URL'));if(u.protocol!=='https:'&&!(u.protocol==='http:'&&u.hostname==='localhost'))throw new Error('Invalid origin');return u.origin;}
 const opts=()=>({httpOnly:true,secure:origin().startsWith('https:'),sameSite:'lax' as const,path:'/'});
-function sessionKey(){const k=Buffer.from(env('DASHBOARD_SESSION_KEY'),'base64');if(k.length!==32)throw new Error('Invalid session key');return k;}
+function sessionKey(){const k=Buffer.from(env('DASHBOARD_SESSION_KEY'),'base64');if(k.length!==32||k.equals(Buffer.from(env('CREDENTIAL_KEY_V1'),'base64')))throw new Error('Invalid session key');return k;}
 export async function begin(){const state=randomBytes(32).toString('hex');(await cookies()).set('chromatic_state',state,{...opts(),maxAge:600});return state;}
 export async function consume(state:string){const c=await cookies();const expected=c.get('chromatic_state')?.value;c.delete('chromatic_state');if(!expected||state.length!==expected.length||!timingSafeEqual(Buffer.from(state),Buffer.from(expected)))throw new Error('Invalid state');}
 const hashSession=(sid:string)=>createHash('sha256').update(sid).digest('hex');
@@ -24,7 +24,7 @@ export async function token(){try{const s=await sessionPayload();const rows=awai
 export async function discord<T>(path:string,bot=false):Promise<T>{
  const authorization=bot?'Bot '+env('DISCORD_BOT_TOKEN'):'Bearer '+await token();
  for(let attempt=0;attempt<2;attempt++){
- const r=await fetch('https://discord.com/api/v10'+path,{headers:{Authorization:authorization},cache:'no-store',signal:AbortSignal.timeout(10000)});
+ const r=await fetch('https://discord.com/api/v10'+path,{headers:{Authorization:authorization},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
  if(r.ok)return r.json();
  const operation=path==='/users/@me/guilds?limit=200'?'guild list':path==='/users/@me'?'identity':path.endsWith('/channels')?'channel lookup':'bot installation';
  if(r.status===429){const retry=Number(r.headers.get('retry-after')??'NaN');console.warn('Discord rate limit',{operation,retryAfter:Number.isFinite(retry)?retry:null});if(attempt===0&&Number.isFinite(retry)&&retry>=0&&retry<=3){await new Promise(resolve=>setTimeout(resolve,Math.ceil(retry*1000)+100));continue;}throw new Error('Discord rate limited. Wait before retrying.');}
@@ -39,7 +39,9 @@ export async function memberships(){const result:Guild[]=[];let after='';for(let
 export async function guilds(){return (await memberships()).filter(manageable);}
 export async function authorize(id:string){if(!/^\d{1,20}$/.test(id)||!(await guilds()).some(g=>g.id===id))throw new Error('Forbidden');await discord('/guilds/'+id,true);}
 export async function channels(id:string,verifiedGuilds?:Guild[]){if(verifiedGuilds){if(!/^\d{1,20}$/.test(id)||!verifiedGuilds.some(g=>g.id===id&&manageable(g)))throw new Error('Forbidden');await discord('/guilds/'+id,true);}else await authorize(id);return (await discord<Channel[]>('/guilds/'+id+'/channels',true)).filter(c=>[0,5].includes(c.type));}
-export async function db<T>(table:string,params:Record<string,string>,method='GET',body?:unknown):Promise<T>{const u=new URL('/rest/v1/'+table,env('SUPABASE_URL'));for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const r=await fetch(u,{method,headers:{apikey:env('SUPABASE_SECRET_KEY'),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('Database unavailable');return (method==='GET'?await r.json():undefined) as T;}
+function supabaseOrigin(){const url=env('SUPABASE_URL');if(!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url))throw Error('Invalid database origin');return url;}
+function supabaseSecret(){const secret=env('SUPABASE_SECRET_KEY');if(!secret.startsWith('sb_secret_'))throw Error('Invalid database credential');return secret;}
+export async function db<T>(table:string,params:Record<string,string>,method='GET',body?:unknown):Promise<T>{const u=new URL('/rest/v1/'+table,supabaseOrigin());for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const r=await fetch(u,{method,headers:{apikey:supabaseSecret(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.okthrow new Error('Database unavailable');return (method==='GET'?await r.json():undefined) as T;}
 const credentialScope=(scope:'user'|'guild',id:string,p:ProviderId)=>scope+':'+id+(p==='openai'?'':':'+p+':v1');
 export async function credential(scope:'user'|'guild',id:string,value:string|null,p:ProviderId='openai',workspaceId?:string){
  const field=scope+'_id';if(value===null){await db('credentials',{[field]:'eq.'+id,provider:'eq.'+p},'DELETE');return;}
@@ -59,4 +61,4 @@ export async function readCredential(scope:'user'|'guild',id:string,p:ProviderId
 export type Role={id:string;name:string;managed:boolean};
 export async function roles(id:string,verifiedGuilds?:Guild[]){if(verifiedGuilds){if(!/^\d{1,20}$/.test(id)||!verifiedGuilds.some(g=>g.id===id&&manageable(g)))throw new Error('Forbidden');}else await authorize(id);return discord<Role[]>('/guilds/'+id+'/roles',true);}
 
-export async function rpc<T>(name:'m5_memory'|'m5_clear_guild'|'m6_settings'|'m6_usage'|'m6_delete_account'|'m67_visibility'|'m69_begin_claim'|'m69_begin_delete',body:Record<string,unknown>):Promise<T>{const r=await fetch(new URL('/rest/v1/rpc/'+name,env('SUPABASE_URL')),{method:'POST',headers:{apikey:env('SUPABASE_SECRET_KEY'),'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('Database unavailable');return r.json() as Promise<T>;}
+export async function rpc<T>(name:'m5_memory'|'m5_clear_guild'|'m6_settings'|'m6_usage'|'m6_delete_account'|'m67_visibility'|'m69_begin_claim'|'m69_begin_delete',body:Record<string,unknown>):Promise<T>{const r=await fetch(new URL('/rest/v1/rpc/'+name,env('SUPABASE_URL')),{method:'POST',headers:{apikey:supabaseSecret(),'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.okthrow new Error('Database unavailable');return r.json() as Promise<T>;}

@@ -91,3 +91,7 @@ Dashboard-only: verify personal and server overview, sidebar and Ctrl+K, old has
 
 ### M6.11.2.1 mobile feature overview
 On the public homepage, verify at 320, 375, 390, 430, 700, 768 and desktop widths that the three feature illustrations occupy their own grid cells with no oversized empty space, clipped content or horizontal overflow. At 700px and below they stack; above 700px they remain side by side. Check both themes and iPhone Safari, especially after rotation. Other landing page sections, dashboard, verification and legal pages are unchanged. No migration or VPS rebuild required. Structural tests guard independent SVGs and grid breakpoints, not real-device rendering.
+
+
+### M6.12 readiness
+See [readiness audit](m612-readiness.md). Apply the additive migration only after isolated SQL CI; stop legacy bot and rebuild. Hosted beta now requires live verified adult and chat permission; unverified and removed sessions are denied, even for general /ask. Mandatory paid safety checks consume durable estimated UTC monthly budget, including the operator probe; no provider billing guarantee. Test live revocation/deletion, both providers and operator controls. Do not activate public mode; final policy review and M6.13 remain pending.

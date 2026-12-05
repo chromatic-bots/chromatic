@@ -1,7 +1,7 @@
 // Closed diagnostic vocabulary: never retain exception text, upstream messages, bodies,
 // arbitrary header values, credentials, prompts or provider-generated content.
 export type SafetyLayer='baseline'|'context'|'validation'|'unknown';
-export type SafetyFailure='configuration'|'invalid_input'|'missing_scope'|'authentication'|'permission'|'model_access'|'billing'|'rate_limit'|'invalid_request'|'upstream'|'http_error'|'timeout'|'network'|'invalid_response'|'refusal'|'incomplete'|'unexpected';
+export type SafetyFailure='configuration'|'invalid_input'|'missing_scope'|'authentication'|'permission'|'model_access'|'billing'|'rate_limit'|'invalid_request'|'upstream'|'http_error'|'timeout'|'network'|'invalid_response'|'refusal'|'incomplete'|'unexpected'|'budget_unavailable'|'budget_exhausted';
 export type SafetyDiagnostic={layer:SafetyLayer;failure:SafetyFailure;httpStatus?:number};
 export const BASELINE_TIMEOUT_MS=6000;
 export const CONTEXT_TIMEOUT_MS=12000;

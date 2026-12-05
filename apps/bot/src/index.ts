@@ -15,6 +15,7 @@ import {allowsAudience,checkUnchanged,inferenceInstructions,type LiveAccess} fro
 import {delivery,type Visibility} from '../../../packages/moderation/age.ts';
 import {moderationInputs} from '../../../packages/moderation/index.ts';
 import {noteSafetyAvailability,prefixFailure} from './safety-health.ts';
+import {budgetedSafetyTransport,attemptLimiter} from '../../../packages/moderation/budget.ts';
 import {safetyDiagnostic} from '../../../packages/moderation/diagnostics.ts';
 import {evaluateSafety,safetyDelivery,SAFETY_POLICY_VERSION,type SafetyDecision,type SafetyContent,type Stage} from '../../../packages/moderation/context.ts';
 import {chunks,containsLikelyKey} from './policy.ts';
@@ -33,6 +34,8 @@ if(!secret.startsWith('sb_secret_')||key.length!==32||!/^https:\/\/[a-z0-9]+\.su
 const memoryKey=Buffer.from(requireEnv('MEMORY_KEY_V1'),'base64');
 if(memoryKey.length!==32||memoryKey.equals(key))throw new Error('Invalid or reused memory encryption key');
 const db=new Database(url,secret,key);
+const permitAttempt=attemptLimiter();
+const safetyTransport=budgetedSafetyTransport(bytes=>db.rpc<boolean>('m612_charge_safety',{p_body_bytes:bytes}));
 type Settings={enabled:boolean;model:string|null;prefix:string;allowed_channels:string[];system_instructions:string;input_limit:number;output_limit:number;cooldown_seconds:number;funding_source:string|null;thread_mode?:string;response_visibility?:Visibility};
 const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMessages,...(prefixEnabled?[GatewayIntentBits.MessageContent]:[])]});
 const mentions={parse:[] as never[],repliedUser:false};
@@ -58,7 +61,7 @@ async function recordSafety(request:string,stage:'input'|'output',outcome:'block
 }
 async function safetyCheck(request:string,stage:Stage,content:SafetyContent,adultCommand=false):Promise<SafetyDecision>{
  const start=Date.now();let verdict:SafetyDecision;
- try{verdict=await evaluateSafety(process.env.CHROMATIC_MODERATION_API_KEY,stage,content);}catch(error){
+ try{verdict=await evaluateSafety(process.env.CHROMATIC_MODERATION_API_KEY,stage,content,safetyTransport);}catch(error){
   noteSafetyAvailability(false);
   console.info('Safety decision',{request,stage,policy:SAFETY_POLICY_VERSION,profile:adultCommand?'verified-adult-private':'age-appropriate',decision:'unavailable',...safetyDiagnostic(error),latencyMs:Date.now()-start});
   await recordSafety(request,stage,'unavailable');
@@ -83,6 +86,8 @@ async function infer(request:string,guild:string,user:string,channel:string,role
  if(stopping||process.env.CHROMATIC_INFERENCE_DISABLED==='true'||!allowed(guild,user)||!prompt.trim()||Buffer.byteLength(prompt,'utf8')>4096)throw new RequestError('Request unavailable or prompt too long.');
  if(containsLikelyKey(prompt))throw new RequestError('Possible API credential detected. Never submit keys as prompts. Rotate any key posted publicly and use /keys.');
  const slash=request.startsWith('i:');if(adultCommand&&!slash)throw new RequestError('Use /ask-adult in an age-restricted channel.');
+ if(!permitAttempt(user))throw new RequestError('The server or service request limit has been reached.');
+ await recheck(guild,user);
  const access=await checkAccess(user,adultCommand);
  if(adultCommand)privateReply=true;
  const initialMode=await visibility(guild);const initialDelivery=delivery(initialMode,privateReply,false,true,true,slash);if(initialDelivery==='use-slash')throw new RequestError('Use /ask for private responses.');const privateMemory=initialDelivery==='private';
