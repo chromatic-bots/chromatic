@@ -1,10 +1,8 @@
-// One static, theme-aware SVG. Nested panels reflow vertically on small screens.
+// Independent, theme-aware SVGs in a normal HTML grid; no nested SVG geometry overrides.
 // Illustrations show concepts, not live customer data or claimed usage figures.
 export default function FeatureGraphic(){
- return <svg className="marketing-graphic" width="100%" role="img" aria-labelledby="graphic-title graphic-description" xmlns="http://www.w3.org/2000/svg">
-  <title id="graphic-title">Three ways to make AI your own with chromatic</title>
-  <desc id="graphic-description">Bring your own OpenAI or Claude key; opt into encrypted short-term conversation memory; and monitor token usage and limits. Illustrative interface, not live data.</desc>
-  <svg className="marketing-panel marketing-panel-one" x="0" y="0" width="33.333%" height="100%" viewBox="0 0 330 300">
+ return <div className="marketing-graphic" role="group" aria-label="Illustrative feature overview">
+  <svg className="marketing-panel" width="330" height="300" viewBox="0 0 330 300" role="img" aria-label="Bring your own key. OpenAI or Claude, encrypted credential storage; provider access and charges apply." xmlns="http://www.w3.org/2000/svg">
    <rect x="9" y="9" width="312" height="282" rx="12" fill="var(--panel)" stroke="var(--border)"/>
    <g transform="translate(29 29)" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="9" r="7"/><path d="m16 14 13 13m-7-7 4-4m-1 7 4-4"/></g>
    <text x="29" y="84" className="graphic-title">Bring your own key</text>
@@ -20,7 +18,7 @@ export default function FeatureGraphic(){
    <circle cx="35" cy="253" r="4" fill="var(--accent)"/><text x="47" y="257" className="graphic-copy">Encrypted credential storage</text>
    <text x="29" y="275" className="graphic-note">Provider access and charges apply.</text>
   </svg>
-  <svg className="marketing-panel marketing-panel-two" x="33.333%" y="0" width="33.333%" height="100%" viewBox="0 0 330 300">
+  <svg className="marketing-panel" width="330" height="300" viewBox="0 0 330 300" role="img" aria-label="Optional encrypted conversation memory, up to five exchanges with 24-hour expiry." xmlns="http://www.w3.org/2000/svg">
    <rect x="9" y="9" width="312" height="282" rx="12" fill="var(--panel)" stroke="var(--border)"/>
    <g transform="translate(29 29)" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m1 7 14-6 14 6-14 6zM1 14l14 6 14-6M1 21l14 6 14-6"/></g>
    <text x="29" y="84" className="graphic-title">Conversation memory</text>
@@ -33,7 +31,7 @@ export default function FeatureGraphic(){
    <circle cx="35" cy="253" r="4" fill="var(--accent)"/><text x="47" y="257" className="graphic-copy">Optional, encrypted history</text>
    <text x="29" y="275" className="graphic-note">Up to five exchanges · 24-hour expiry.</text>
   </svg>
-  <svg className="marketing-panel marketing-panel-three" x="66.666%" y="0" width="33.333%" height="100%" viewBox="0 0 330 300">
+  <svg className="marketing-panel" width="330" height="300" viewBox="0 0 330 300" role="img" aria-label="Usage analytics and configurable token ceilings. Illustrative display, not billing data." xmlns="http://www.w3.org/2000/svg">
    <rect x="9" y="9" width="312" height="282" rx="12" fill="var(--panel)" stroke="var(--border)"/>
    <g transform="translate(29 29)" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M1 27h28M6 22V12m9 10V2m9 20V8"/></g>
    <text x="29" y="84" className="graphic-title">Usage analytics</text>
@@ -48,5 +46,5 @@ export default function FeatureGraphic(){
    <circle cx="35" cy="253" r="4" fill="var(--accent)"/><text x="47" y="257" className="graphic-copy">Configurable usage ceilings</text>
    <text x="29" y="275" className="graphic-note">Illustrative display, not billing data.</text>
   </svg>
- </svg>;
+ </div>;
 }

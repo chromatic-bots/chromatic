@@ -87,3 +87,7 @@ Production migration 20261204030039_m67_foundation applied; exact migration pass
 
 ### M6.11.2 dashboard visual polish
 Dashboard-only: verify personal and server overview, sidebar and Ctrl+K, old hash links, browser back/forward, server switching, usage periods, both themes, mobile layout and square logo. Edit fields in different server sections, confirm conditional save, discard and persistence; verify invalid values in hidden sections are surfaced, enabled/channel and funding conflicts are rejected, and provider credentials, role policies, visibility, memory and deletion remain independent. Verify /verify and legal pages remain functional. No database migration or bot rebuild; beta remains restricted. Do not mark browser acceptance until tested.
+
+
+### M6.11.2.1 mobile feature overview
+On the public homepage, verify at 320, 375, 390, 430, 700, 768 and desktop widths that the three feature illustrations occupy their own grid cells with no oversized empty space, clipped content or horizontal overflow. At 700px and below they stack; above 700px they remain side by side. Check both themes and iPhone Safari, especially after rotation. Other landing page sections, dashboard, verification and legal pages are unchanged. No migration or VPS rebuild required. Structural tests guard independent SVGs and grid breakpoints, not real-device rendering.
