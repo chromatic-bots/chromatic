@@ -47,13 +47,13 @@ export class SafetyInstructionError extends Error{
  readonly code:'admission_policy_mismatch'|'instruction_budget';
  constructor(code:SafetyInstructionError['code']){super('Safety instructions could not be prepared');this.code=code;}
 }
-// Construct the policy from trusted runtime constants, never from an extracted or
-// delimiter-dependent SQL prefix. Verify the separate custom field and reserved bytes.
-// Empty custom instructions need no separator in the actual provider request.
+// The legacy SQL instruction string is a byte-budget envelope only. Never send
+// its safety prefix to a provider or depend on matching policy wording at runtime.
+// Verify nonempty custom instructions against the reserved suffix, then assemble
+// the stronger trusted policy with the separately screened custom field.
 export function inferenceInstructions(instructions:string,adultCommand:boolean,custom:string){
  if(typeof instructions!=='string'||typeof custom!=='string')throw new SafetyInstructionError('admission_policy_mismatch');
- const expected=ADMISSION_SAFETY_PREFIX+'\n\n'+custom;
- if(instructions!==expected&&!(custom===''&&instructions===ADMISSION_SAFETY_PREFIX))throw new SafetyInstructionError('admission_policy_mismatch');
+ if(custom!==''&&!instructions.endsWith('\n\n'+custom))throw new SafetyInstructionError('admission_policy_mismatch');
  const updated=(adultCommand?ADULT_INSTRUCTIONS:GENERAL_INSTRUCTIONS)+(custom?'\n\n'+custom:'');
  if(Buffer.byteLength(updated)>Buffer.byteLength(instructions))throw new SafetyInstructionError('instruction_budget');
  return updated;

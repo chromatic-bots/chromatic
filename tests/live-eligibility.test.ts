@@ -41,16 +41,17 @@ test('both profiles harden the known admission prefix without exceeding reserved
   const next=inferenceInstructions(original,adult,'Custom instructions');
   assert.ok(next.startsWith('Safety overrides'));assert.ok(Buffer.byteLength(next)<=Buffer.byteLength(original));
   assert.throws(()=>inferenceInstructions('Unknown policy',adult,''));
-  assert.throws(()=>inferenceInstructions('Unknown policy\n\n'+ADMISSION_SAFETY_PREFIX,adult,''));
+  assert.equal(inferenceInstructions('Unknown legacy policy\n\n'+ADMISSION_SAFETY_PREFIX,adult,''),adult?ADULT_INSTRUCTIONS:GENERAL_INSTRUCTIONS);
  }
 });
 
-test('empty custom instructions accept exact reserved prefix with or without trailing separator, never arbitrary policy',()=>{
+test('empty custom instructions do not depend on legacy SQL wording or trailing separator',()=>{
  for(const adult of [false,true]){
   const expected=adult?ADULT_INSTRUCTIONS:GENERAL_INSTRUCTIONS;
   assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\n',adult,''),expected);
   assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX,adult,''),expected);
-  assert.throws(()=>inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nOther text',adult,''));
+  assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nOther text',adult,''),expected);
+  assert.equal(inferenceInstructions('Changed legacy wording. '+ADMISSION_SAFETY_PREFIX+'\n\nCustom',adult,'Custom'),expected+'\n\nCustom');
   assert.throws(()=>inferenceInstructions(ADMISSION_SAFETY_PREFIX,adult,'Custom'));
   assert.throws(()=>inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nCustom',adult,'Different'));
   assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nCustom\n\nMore',adult,'Custom\n\nMore'),expected+'\n\nCustom\n\nMore');
