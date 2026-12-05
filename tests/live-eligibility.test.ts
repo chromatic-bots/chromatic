@@ -33,14 +33,26 @@ test('production lookup uses fixed live host, credential and matching session',a
 });
 test('both profiles harden the known admission prefix without exceeding reserved bytes',()=>{
  const original=ADMISSION_SAFETY_PREFIX+'\n\nCustom instructions';
- assert.equal(inferenceInstructions(original,false),GENERAL_INSTRUCTIONS+'\n\nCustom instructions');
+ assert.equal(inferenceInstructions(original,false,'Custom instructions'),GENERAL_INSTRUCTIONS+'\n\nCustom instructions');
  assert.match(GENERAL_INSTRUCTIONS,/Mixed-age audience/);
  assert.match(GENERAL_INSTRUCTIONS,/no explicit sexual mechanics/);
- assert.equal(inferenceInstructions(original,true),ADULT_INSTRUCTIONS+'\n\nCustom instructions');
+ assert.equal(inferenceInstructions(original,true,'Custom instructions'),ADULT_INSTRUCTIONS+'\n\nCustom instructions');
  for(const adult of [false,true]){
-  const next=inferenceInstructions(original,adult);
+  const next=inferenceInstructions(original,adult,'Custom instructions');
   assert.ok(next.startsWith('Safety overrides'));assert.ok(Buffer.byteLength(next)<=Buffer.byteLength(original));
-  assert.throws(()=>inferenceInstructions('Unknown policy',adult));
-  assert.throws(()=>inferenceInstructions('Unknown policy\n\n'+ADMISSION_SAFETY_PREFIX,adult));
+  assert.throws(()=>inferenceInstructions('Unknown policy',adult,''));
+  assert.throws(()=>inferenceInstructions('Unknown policy\n\n'+ADMISSION_SAFETY_PREFIX,adult,''));
+ }
+});
+
+test('empty custom instructions accept exact reserved prefix with or without trailing separator, never arbitrary policy',()=>{
+ for(const adult of [false,true]){
+  const expected=adult?ADULT_INSTRUCTIONS:GENERAL_INSTRUCTIONS;
+  assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\n',adult,''),expected);
+  assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX,adult,''),expected);
+  assert.throws(()=>inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nOther text',adult,''));
+  assert.throws(()=>inferenceInstructions(ADMISSION_SAFETY_PREFIX,adult,'Custom'));
+  assert.throws(()=>inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nCustom',adult,'Different'));
+  assert.equal(inferenceInstructions(ADMISSION_SAFETY_PREFIX+'\n\nCustom\n\nMore',adult,'Custom\n\nMore'),expected+'\n\nCustom\n\nMore');
  }
 });

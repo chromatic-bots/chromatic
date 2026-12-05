@@ -10,7 +10,8 @@ export const openai:Provider={async infer(key,model,prompt,instructions,maxToken
  const body=await response.json().catch(()=>null) as {error?:{code?:unknown}}|null;const code=body?.error?.code;
  throw new ProviderError(code==='insufficient_quota'||code==='billing_hard_limit_reached'?'balance':response.status===401||code==='invalid_api_key'?'key':response.status===429?'throttle':code==='model_not_found'||code==='unsupported_parameter'||response.status===404?'model':'provider');
  }
- const data=await response.json() as {choices?:{message?:{content?:string}}[];usage?:{prompt_tokens?:number;completion_tokens?:number}};
+ let data:{choices?:{message?:{content?:string}}[];usage?:{prompt_tokens?:number;completion_tokens?:number}};
+ try{data=await response.json();}catch{throw new ProviderError('usage');}
  const answer=data.choices?.[0]?.message?.content;
  const inputTokens=data.usage?.prompt_tokens,outputTokens=data.usage?.completion_tokens;
  if(typeof answer!=='string'||!answer.trim()||typeof inputTokens!=='number'||typeof outputTokens!=='number'||!Number.isSafeInteger(inputTokens)||!Number.isSafeInteger(outputTokens)||inputTokens<0||outputTokens<0)throw new ProviderError('usage');

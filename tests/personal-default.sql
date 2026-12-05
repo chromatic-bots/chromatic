@@ -21,6 +21,8 @@ begin
   n:=n+1;req:='i:'||(floor((extract(epoch from clock_timestamp())*1000-1420070400000)*4194304)+n)::text;
   r:=public.m610_reserve(req,g,u,ch,array[ro],10,c.payer,c.choice,null,false,sid,false,false);
   if r->>'ok' is distinct from 'true' or r->>'provider' is distinct from c.provider or r->>'model' is distinct from c.model or r->>'funding' is distinct from c.funding then raise exception 'routing mismatch % %',c,r; end if;
+  if r->>'custom_instructions' is distinct from '' or right(r->>'instructions',2) is distinct from E'\n\n' then raise exception 'empty instruction payload shape';end if;
+  if (r->>'reserved_tokens')::integer <> 10+octet_length(r->>'instructions')+128+(r->>'output_limit')::integer then raise exception 'instruction reservation mismatch';end if;
   if (select count(*) from public.quota_reservations where request_id=req and model=c.model and provider=c.provider and funding_source=c.funding)<>1 then raise exception 'not exactly one reservation';end if;
   if (public.m610_reserve(req,g,u,ch,array[ro],10,c.payer,c.choice,null,false,sid,false,false)->>'reason') is distinct from 'duplicate' then raise exception 'duplicate admitted';end if;
   delete from public.quota_reservations where request_id=req;

@@ -13,7 +13,7 @@ import {handleExtra,handleHelpSelect,handleSetupComponent} from './commands/expe
 import {liveAccess,eligibilityMessage} from './eligibility.ts';
 import {liveBackend} from '../../../packages/moderation/live-eligibility.ts';
 import {registerCommands} from './command-registration.ts';
-import {allowsAudience,checkUnchanged,inferenceInstructions,type LiveAccess} from '../../../packages/moderation/live-eligibility.ts';
+import {allowsAudience,checkUnchanged,inferenceInstructions,SafetyInstructionError,type LiveAccess} from '../../../packages/moderation/live-eligibility.ts';
 import {delivery,type Visibility} from '../../../packages/moderation/age.ts';
 import {moderationInputs} from '../../../packages/moderation/index.ts';
 import {noteSafetyAvailability,prefixFailure} from './safety-health.ts';
@@ -46,7 +46,7 @@ type Admission={ok:false;reason:string}|{ok:true;model:string;provider:ProviderI
 function failure(stage:string,error:unknown){
  const e=error as {code?:unknown;status?:unknown;name?:unknown}|null;
  const name=e?.name;
- console.error('chromatic failure',{stage,name:typeof name==='string'&&['Error','TypeError','TimeoutError','AbortError','DiscordAPIError'].includes(name)?name:'other',code:typeof e?.code==='number'?e.code:undefined,status:typeof e?.status==='number'?e.status:undefined});
+ console.error('chromatic failure',{stage,name:typeof name==='string'&&['Error','TypeError','TimeoutError','AbortError','DiscordAPIError'].includes(name)?name:'other',code:error instanceof SafetyInstructionError?error.code:typeof e?.code==='number'?e.code:undefined,status:typeof e?.status==='number'?e.status:undefined});
 }
 async function settings(guild:string){return (await db.rows<Settings>('guild_settings',{guild_id:guild}))[0];}
 class RequestError extends Error{}
@@ -103,7 +103,14 @@ async function infer(request:string,guild:string,user:string,channel:string,role
  const scope:Scope={guild,channel,user,funding:a.funding,provider:a.provider};
  const history=unpackHistory(scope,a.history,memoryKey);
  const fullBudget=Buffer.byteLength(prompt,'utf8')+Buffer.byteLength(a.instructions,'utf8')+128+a.history.reduce((sum,t)=>sum+t.byte_budget,0)+a.output_limit;
- if(fullBudget!==a.reserved_tokens||fullBudget>8192)throw new Error('Invalid reservation');
+ // An empty custom field may be serialized with or without its trailing separator.
+ // Only accept the known two-byte difference for that exact payload.
+ const emptySeparatorOmitted=a.custom_instructions===''&&a.reserved_tokens===fullBudget+2;
+ if((fullBudget!==a.reserved_tokens&&!emptySeparatorOmitted)||a.reserved_tokens>8192)throw new RequestError('Request budget could not be verified. Contact support.');
+ stage='safety instruction preparation';
+ let providerInstructions:string;
+ try{providerInstructions=inferenceInstructions(a.instructions,adultCommand,a.custom_instructions);}
+ catch(error){failure(stage,error);throw new RequestError('Safety instructions could not be prepared. No AI inference was sent. Contact support.');}
  stage='input moderation';
  const parts=moderationInputs(prompt,a.custom_instructions,history);
  if(parts.some(containsLikelyKey)){await recordSafety(request,'input','credential');throw new RequestError('Possible credential in prompt, instructions or context. Remove it and clear saved memory if needed.');}
@@ -120,7 +127,7 @@ async function infer(request:string,guild:string,user:string,channel:string,role
  await verifyAccess(guild,user,access,adultCommand,usedMemory);
  if(Date.now()-started>40000)throw new RequestError('Request admission expired. Try again.');
  stage='provider inference';dispatched=true;
- const result=await inferDirect(a.provider,credential,a.model,prompt,inferenceInstructions(a.instructions,adultCommand),a.output_limit,effectiveHistory);
+ const result=await inferDirect(a.provider,credential,a.model,prompt,providerInstructions,a.output_limit,effectiveHistory);
  // Record known provider charges even if output moderation fails or consent is revoked.
  settlement={p_request:request,p_outcome:'success',p_input:result.inputTokens,p_output:result.outputTokens,p_latency:Date.now()-started,p_error:null,p_envelope:null,p_bytes:null};
  stage='output moderation';
