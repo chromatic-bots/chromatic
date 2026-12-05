@@ -394,3 +394,7 @@ Production migration 20261205183938_m612_readiness applied after CI run 47554895
 Expand reviewed text model catalog before Anthropic acceptance: 29 OpenAI and 17 Anthropic IDs, retain deprecated but not retired models. Current provider eligibility, funding, server model approval, moderation, timeouts and token limits unchanged. Responses-only Pro models use synchronous stateless endpoint; higher reasoning may time out or consume output cap. Discord autocomplete and grouped setup menus avoid 25-option limit. See packages/providers/README.md. Public mode still blocked; M6.13 next after beta acceptance.
 
 Production migration 20261205193359_m612_model_catalog applied after CI run 47560169669 passed. Postflight confirms new OpenAI and Anthropic IDs accepted, deprecated IDs retained, retired and non-text IDs denied, and no anon/authenticated execution. Migration filename aligned with production history. Live provider inference acceptance and VPS rebuild remain pending.
+
+
+### M6.12 personal default model
+Personal funding supports one saved provider/model preference across servers. Explicit model or Server default takes precedence; guild funding retains server default unless explicitly overridden. No preference uses server default. Disallowed preference fails closed instead of silently switching model/key. Set via personal dashboard or /preferences model. Mandatory moderation remains separate; one selected inference call, no fallback. SQL routing regression covers single reservation and duplicates. Live acceptance pending.

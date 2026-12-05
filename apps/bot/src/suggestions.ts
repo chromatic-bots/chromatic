@@ -41,7 +41,7 @@ export function modelSuggestions(s:SuggestionSettings,query:string,selectedFundi
  return filtered(choices,query);
 }
 // The reserved alias explicitly means the server default AT EXECUTION TIME.
-// All other input, including arbitrary typed model IDs, goes unchanged to m6_reserve.
+// An omitted choice is distinct from this alias; database admission resolves the personal preference.
 export function admissionModel(value:string|null):string|null{
- return value===DEFAULT_MODEL?null:value;
+ return value;
 }

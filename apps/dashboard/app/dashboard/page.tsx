@@ -9,7 +9,7 @@ import {Shell,Brand} from '../shell';
 import {Avatar} from '../guild-picker';
 import {Icon,type IconName} from '../icons';
 import Theme from '../theme';
-import ProviderControls,{ModelControls,AccountDeletion,SettingsForm,ClearGuildMemory,ClearGuildInstructions,PersonalPreference} from '../provider-controls';
+import ProviderControls,{ModelControls,AccountDeletion,SettingsForm,ClearGuildMemory,ClearGuildInstructions,PersonalPreference,PersonalModelPreference} from '../provider-controls';
 import {inviteUrl,workspaceUrl} from '../../lib/routes';
 import {limits} from '../../lib/settings-validation';
 import {kidTester,kidLiveTester} from '../../lib/kid';
@@ -31,7 +31,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{gu
  if(q.guild&&!selected)return <Shell user={u} servers={choices}><Card title="Server unavailable" icon="shield" description="You no longer have permission to manage this server, or it could not be found."><a href="/dashboard">Return to personal account</a></Card></Shell>;
  if(!selected){
   const [prefs,keys,ownUsage,memoryPrefs]=await Promise.all([
-   db<{preferred_funding:string|null}[]>('user_settings',{user_id:'eq.'+u.id,select:'preferred_funding'}),
+   db<{preferred_funding:string|null;preferred_model:string|null}[]>('user_settings',{user_id:'eq.'+u.id,select:'preferred_funding,preferred_model'}),
    db<{provider:string}[]>('credentials',{user_id:'eq.'+u.id,select:'provider'}),
    rpc<UsageRow[]>('m6_usage',{p_user:u.id,p_guild:null,p_days:days}),
    db<{guild_id:string;enabled:boolean}[]>('memory_preferences',{user_id:'eq.'+u.id,select:'guild_id,enabled'})
@@ -40,7 +40,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{gu
   <WorkspaceViews scope="personal" views={[
    {id:'overview',content:<><div className="overview-links"><a href="#age-assurance"><Icon name="shield"/><strong>Age &amp; permissions</strong><span>{kidLiveTester(u.id)?'Manage verification':'Verification unavailable'}</span><span className="overview-arrow">Manage →</span></a><a href="#credentials"><Icon name="key"/><strong>AI providers</strong><span>{keys.length} configured</span><span className="overview-arrow">Manage →</span></a><a href="#memory"><Icon name="memory"/><strong>Conversation memory</strong><span>{memoryPrefs.filter(m=>m.enabled).length} server opt-ins</span><span className="overview-arrow">Manage →</span></a></div><Card title="Your usage" icon="chart" description={days===1?'Last 24 hours':'Last '+days+' days'}><UsageSummary rows={ownUsage}/><a className="section-link" href="#usage">View detailed usage →</a></Card></>},
    {id:'age-assurance',content:<Card id="age-assurance" icon="shield" title="Age &amp; permissions" description="Manage live age verification and AI permissions through k-ID.">{kidLiveTester(u.id)?<a className="primary-link" href="/verify">Manage age &amp; permissions</a>:<p className="small-note">Live verification is not currently enabled for this account.</p>}{kidTester(u.id)&&<p><a href="/verify/test">Development verification test</a></p>}<p className="small-note">Hosted beta inference requires live adult verification and AI Chat permission. General /ask remains age-appropriate. Verified adults may use /ask-adult privately in age-restricted channels.</p></Card>},
-   {id:'credentials',content:<Card id="credentials" icon="key" title="AI providers" description="Your personal credentials are used when a server permits personal funding."><ProviderControls configured={keys.map(k=>k.provider)}/><div className="card-divider"/><PersonalPreference value={prefs[0]?.preferred_funding}/></Card>},
+   {id:'credentials',content:<Card id="credentials" icon="key" title="AI providers" description="Your personal credentials are used when a server permits personal funding."><ProviderControls configured={keys.map(k=>k.provider)}/><div className="card-divider"/><PersonalPreference value={prefs[0]?.preferred_funding}/><div className="card-divider"/><PersonalModelPreference value={prefs[0]?.preferred_model} configured={keys.map(k=>k.provider)}/></Card>},
    {id:'memory',content:<Card id="memory" icon="memory" title="Conversation memory" help="Optional saved context, up to five exchanges for 24 hours. Memory is separate for each server, channel, user, payer and provider; opt in separately for each server." description="Opt in to short-term context for more natural conversations. Up to five exchanges, expiring after 24 hours. Discord replies remain visible in the channel."><MemoryControls memberships={memberships.map(({id,name,icon})=>({id,name,icon}))} preferences={memoryPrefs}/></Card>},
    {id:'usage',content:<Card id="usage" icon="chart" title="Personal usage" description="Your usage across all servers."><Usage rows={ownUsage} days={days}/></Card>},
    {id:'privacy',content:<Card title="Account &amp; privacy" icon="shield" description="Manage your personal information and account deletion."><p className="policy-entry-links"><a href="/privacy">Privacy Notice</a> · <a href="/terms">Terms of Service</a></p><div className="card-divider"/><h3>Delete account data</h3><p className="small-note">Permanently remove your saved personal data. This does not delete Discord messages or provider copies.</p><AccountDeletion/></Card>}

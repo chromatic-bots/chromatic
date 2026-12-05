@@ -103,3 +103,7 @@ Production migration 20261205183938_m612_readiness applied after CI run 47554895
 Apply catalog migration before deploying dashboard/bot. Verify personal Haiku 5.5 discovery, enable as optional model, test /ask and provider footer. Verify OpenAI newer text model, legacy allowed model, model search, grouped setup menus, usage and safety. No fallback or privilege changes. Review scheduled provider retirements before launch.
 
 Production migration 20261205193359_m612_model_catalog applied after CI run 47560169669 passed. Postflight confirms new OpenAI and Anthropic IDs accepted, deprecated IDs retained, retired and non-text IDs denied, and no anon/authenticated execution. Migration filename aligned with production history. Live provider inference acceptance and VPS rebuild remain pending.
+
+
+### Personal default acceptance
+Set preferred personal model to OpenAI GPT-4.1 while server default is Haiku. With both approved, omitted model on personal funding uses GPT-4.1; explicit Haiku and Server default use Haiku; guild funding uses server default. Clear preference to restore server default. If personal preference is not approved by a server, request fails without provider inference. Confirm provider footer and usage in each account; safety processing remains separate. Apply migration and rebuild bot before live testing.

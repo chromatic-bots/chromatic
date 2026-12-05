@@ -22,6 +22,14 @@ export async function personal(f:FormData){
 export async function savePersonalPreference(_prev:{ok:boolean;message:string},f:FormData):Promise<{ok:boolean;message:string}>{
  try{await personal(f);return {ok:true,message:'Preference saved.'};}catch{return {ok:false,message:'Unable to confirm the preference was saved. Retry or refresh to check the saved value.'};}
 }
+export async function savePersonalModel(_prev:{ok:boolean;message:string},f:FormData):Promise<{ok:boolean;message:string}>{
+ try{
+  const u=await me();const value=String(f.get('model')??'');const [p,m]=value.split(':');
+  if(value!=='default'&&(!validModel(p,m)||value!==p+':'+m))return {ok:false,message:'Choose a supported model.'};
+  if(!await rpc<boolean>('m612_preferences',{p_user:u.id,p_set_funding:false,p_funding:null,p_set_model:true,p_model:value==='default'?null:value}))throw Error('Preference save failed');
+  revalidatePath(dashboardPath);return {ok:true,message:'Personal model preference saved.'};
+ }catch{return {ok:false,message:'Unable to save personal model preference.'};}
+}
 export async function server(f:FormData){
  const id=String(f.get('guild')??'');const action=f.get('action');
  if(action==='settings'){

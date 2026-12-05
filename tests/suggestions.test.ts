@@ -39,7 +39,7 @@ test('suggestions require enabled service, configured guild/channel and allowed 
  assert.equal(maySuggest(undefined,'channel',['role'],[allow],true),false);
 });
 test('default alias delegates to atomic admission; all explicit typed values remain unchanged',()=>{
- assert.equal(admissionModel(DEFAULT_MODEL),null);
+ assert.equal(admissionModel(DEFAULT_MODEL),DEFAULT_MODEL);
  assert.equal(admissionModel(null),null);
  assert.equal(admissionModel('openai:gpt-4o'),'openai:gpt-4o');
  assert.equal(admissionModel('unauthorized:model'),'unauthorized:model');

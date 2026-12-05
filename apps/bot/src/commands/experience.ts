@@ -85,12 +85,16 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
   await i.editReply({content:messages[name],components:[buttons(c)],allowedMentions:noMentions});return true;
  }
  if(name==='keys'||name==='profile'){
-  const [keys,prefs]=await Promise.all([keyProviders(c,'user',user),c.db.rows<{preferred_funding:string|null}>('user_settings',{user_id:user},{select:'preferred_funding'})]);
-  await i.editReply({content:'Your account\nConfigured providers (presence only): '+([...keys].join(', ')||'None')+'\nPreferred funding: '+(prefs[0]?.preferred_funding??'Server default')+'\nManage or verify keys securely on the website.',components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Manage API keys',dash()))],allowedMentions:noMentions});return true;
+  const [keys,prefs]=await Promise.all([keyProviders(c,'user',user),c.db.rows<{preferred_funding:string|null;preferred_model:string|null}>('user_settings',{user_id:user},{select:'preferred_funding,preferred_model'})]);
+  await i.editReply({content:'Your account\nConfigured providers (presence only): '+([...keys].join(', ')||'None')+'\nPreferred funding: '+(prefs[0]?.preferred_funding??'Server default')+'\nPreferred personal model: '+(prefs[0]?.preferred_model??'Server default')+'\nManage or verify keys securely on the website.',components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Manage API keys',dash()))],allowedMentions:noMentions});return true;
  }
  if(name==='preferences'){
-  const funding=i.options.getString('funding',true);if(!['personal','guild','default'].includes(funding))throw Error('Invalid payer');
-  await c.db.rpc('m65_preference',{p_user:user,p_funding:funding==='default'?null:funding});await reply('Preference saved: '+funding+'. Server funding restrictions still apply.');return true;
+  const funding=i.options.getString('funding'),model=i.options.getString('model');
+  if(funding===null&&model===null){await reply('Choose funding, model, or both. Your personal model only applies with personal funding.');return true;}
+  if(funding!==null&&!['personal','guild','default'].includes(funding))throw Error('Invalid payer');
+  if(model!==null&&model!=='default'&&!modelChoices.some(x=>x.value===model)){await reply('Choose a supported model or Use server default.');return true;}
+  if(!await c.db.rpc<boolean>('m612_preferences',{p_user:user,p_set_funding:funding!==null,p_funding:funding==='default'?null:funding,p_set_model:model!==null,p_model:model==='default'?null:model}))throw Error('Preference save failed');
+  await reply('Preferences saved. '+(funding!==null?'Funding: '+funding+'. ':'')+(model!==null?'Personal model: '+model+'. ':'')+'Server funding and model restrictions still apply.');return true;
  }
  if(name==='usage'){
   const server=i.options.getString('scope')==='server',days=i.options.getInteger('days')??1;
@@ -108,11 +112,11 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
   await i.editReply({content:text(checks+guide),components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Server dashboard',dash(guild)),link('Help',source+'/blob/main/docs/commands.md'))],allowedMentions:noMentions});return true;
  }
  if(name==='models'){
-  const [member,roles,service,pref]=await Promise.all([i.guild!.members.fetch({user,force:true}),rolePolicies(c,guild),c.db.rows<{inference_enabled:boolean}>('service_controls',{singleton:'true'},{select:'inference_enabled'}),c.db.rows<{preferred_funding:string|null}>('user_settings',{user_id:user},{select:'preferred_funding'})]);
+  const [member,roles,service,pref]=await Promise.all([i.guild!.members.fetch({user,force:true}),rolePolicies(c,guild),c.db.rows<{inference_enabled:boolean}>('service_controls',{singleton:'true'},{select:'inference_enabled'}),c.db.rows<{preferred_funding:string|null;preferred_model:string|null}>('user_settings',{user_id:user},{select:'preferred_funding,preferred_model'})]);
   const ch=await i.guild!.channels.fetch(i.channelId);const parent=ch?.isThread()?ch.parentId:null;
   if(!maySuggest(s,parent??i.channelId,[...member.roles.cache.keys()],roles,!c.serviceDisabled&&service[0]?.inference_enabled===true)||parent&&(s.thread_mode!=='both'&&s.thread_mode!=='threads')||!parent&&s.thread_mode==='threads'){await reply('No models available here. Check channel and role permissions or ask an administrator.');return true;}
   const lines=[];for(const f of fundingSuggestions(s.allowed_funding,'')){const keys=await keyProviders(c,f.value==='guild'?'guild':'user',f.value==='guild'?guild:user);lines.push(f.name+': '+(modelSuggestions(s,'',f.value,keys).map(m=>m.name).join(', ')||'No compatible configured credential'));}
-  await reply(lines.join('\n')+'\nPreferred payer: '+(pref[0]?.preferred_funding??'Server default')+'. Search the /ask model field for all permitted choices. Key presence does not guarantee provider availability.');return true;
+  await reply(lines.join('\n')+'\nPreferred payer: '+(pref[0]?.preferred_funding??'Server default')+'. Personal model preference: '+(pref[0]?.preferred_model??'Server default')+'. Search the /ask model field for all permitted choices. Key presence does not guarantee provider availability.');return true;
  }
  const sub=i.options.getSubcommand();
  if(sub==='visibility'){const v=i.options.getString('mode',true);if(!['public','private','private-only'].includes(v)||!await liveAdmin(i)){await reply('Invalid setting or permission denied.');return true;}await c.db.rpc('m67_visibility',{p_guild:guild,p_mode:v});await reply('Response visibility saved: '+v+'.');return true;}

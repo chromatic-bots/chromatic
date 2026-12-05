@@ -15,7 +15,7 @@ const sub=(name:string,description:string)=>new SlashCommandSubcommandBuilder().
 const actions=(['add','remove','list'] as const).map(x=>({name:x,value:x}));
 export function extraCommands(){
  const out=Object.entries(descriptions).filter(([name])=>!['preferences','usage','config','consent'].includes(name)).map(([name,desc])=>adminCommands.has(name)?admin(name,desc):cmd(name,desc)).map(x=>x.toJSON());
- const preferences=cmd('preferences',descriptions.preferences).addStringOption(o=>o.setName('funding').setDescription('Preferred payer across servers').setRequired(true).addChoices({name:'Personal',value:'personal'},{name:'Server',value:'guild'},{name:'Use server default',value:'default'}));
+ const preferences=cmd('preferences',descriptions.preferences).addStringOption(o=>o.setName('funding').setDescription('Preferred payer across servers').addChoices({name:'Personal',value:'personal'},{name:'Server',value:'guild'},{name:'Use server default',value:'default'})).addStringOption(o=>o.setName('model').setDescription('Preferred model for personal funding only').setAutocomplete(true).setMaxLength(100));
  const usage=cmd('usage',descriptions.usage).addStringOption(o=>o.setName('scope').setDescription('Personal or server (Manage Server required)').addChoices({name:'Personal',value:'personal'},{name:'Server',value:'server'})).addIntegerOption(o=>o.setName('days').setDescription('Reporting period').addChoices({name:'24 hours',value:1},{name:'7 days',value:7},{name:'30 days',value:30}));
  const config=admin('config',descriptions.config)
  .addSubcommand(sub('view','View current settings'))
