@@ -49,3 +49,7 @@ See [age assurance operations](docs/age-assurance.md). /verify opens canonical l
 
 ## Release modes (M6.13)
 Preview and beta remain restricted; public mode requires explicit approval on the bot and website. Hosted inference requires verified adult eligibility, AI Chat permission, consent, and administrator-configured server access. Public mode is not activated merely by deploying this source. See [release runbook](docs/m613-public-release.md) for activation and rollback.
+
+
+### Website typography
+The dashboard build and dev scripts fetch the official Satoshi and Switzer variable WOFF2 fonts from ITF Fontshare for licensed self-hosting. These proprietary freeware fonts are not AGPL assets and are deliberately ignored by Git. See https://www.fontshare.com/licenses/itf-ffl and the official family pages. Build/dev require access to api.fontshare.com and cdn.fontshare.com; unavailable or invalid fonts stop the build rather than substitute another font. Browsers request the fonts from the deployed website, not Fontshare. Titles use Satoshi 660, the wordmark Satoshi 720 and other text Switzer 410. Third-party hosted verification frames may use their own typography.
