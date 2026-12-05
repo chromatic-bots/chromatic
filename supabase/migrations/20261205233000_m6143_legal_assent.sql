@@ -119,7 +119,7 @@ begin
  return jsonb_build_object('ok',true,'model',chosen_model,'provider',chosen_provider,'instructions',safety||E'\n\n'||s.system_instructions,'custom_instructions',s.system_instructions,'output_limit',output_budget,'response_char_limit',s.response_char_limit,'funding',payer,'reserved_tokens',tokens,'history',history,'remember',remember);
 end $$;
 
-create or replace function public.m6_delete_account(p_user text) returns boolean language plpgsql security invoker set search_path='' as $
+create or replace function public.m6_delete_account(p_user text) returns boolean language plpgsql security invoker set search_path='' as $function$
 begin
  perform pg_catalog.pg_advisory_xact_lock(410042,4);
  if exists(select 1 from public.kid_live_eligibility where user_id=p_user and (state<>'deleting' or session_id is not null or challenge_id is not null)) then raise exception 'Live verification cleanup pending'; end if;
@@ -129,7 +129,7 @@ begin
  delete from public.user_settings where user_id=p_user;
  delete from public.kid_live_eligibility where user_id=p_user and state='deleting' and session_id is null and challenge_id is null;
  return true;
-end $;
+end $function$;
 revoke all on function public.m6143_accept(text,text,boolean),public.m6143_server_accept(text,text,text) from public,anon,authenticated;
 grant execute on function public.m6143_accept(text,text,boolean),public.m6143_server_accept(text,text,text) to service_role;
 notify pgrst,'reload schema';
