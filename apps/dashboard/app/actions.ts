@@ -1,5 +1,6 @@
 'use server';
 import {authorize,channels,credential,db,me,logout,roles,rpc,memberships,readCredentialSnapshot} from '../lib/server';
+import {LEGAL_VERSION} from '../../../packages/config/legal';
 import {removeLiveVerification} from '../lib/kid-live';
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
@@ -155,4 +156,30 @@ export async function clearGuildInstructions(_prev:{ok:boolean;message:string},f
   revalidatePath(dashboardPath);
   return {ok:true,message:'Saved system instructions cleared. Conversation memory and other settings were not changed.'};
  }catch{return {ok:false,message:'Unable to confirm system instructions were cleared. Refresh and try again.'};}
+}
+
+export async function acceptAgreement(_prev:{ok:boolean;message:string},f:FormData):Promise<{ok:boolean;message:string}>{
+ try{
+  const u=await me();
+  if(f.get('version')!==LEGAL_VERSION||f.get('terms')!=='on'||f.get('processing')!=='on'||f.get('us')!=='on')return {ok:false,message:'Review the current policies and confirm all three statements.'};
+  if(!await rpc<boolean>('m6143_accept',{p_user:u.id,p_version:LEGAL_VERSION,p_us:true}))throw Error('Acceptance failed');
+  revalidatePath('/agreement');revalidatePath(dashboardPath);
+  return {ok:true,message:'Current agreements accepted. Live adult verification and server access are still required.'};
+ }catch{return {ok:false,message:'Acceptance could not be confirmed. Try again.'};}
+}
+export async function withdrawAgreement(_prev:{ok:boolean;message:string},f:FormData):Promise<{ok:boolean;message:string}>{
+ try{
+  const u=await me();if(f.get('withdraw')!=='on')return {ok:false,message:'Confirm withdrawal.'};
+  if(!await rpc<boolean>('m66_consent',{p_user:u.id,p_accept:false}))throw Error('Withdrawal failed');
+  revalidatePath('/agreement');revalidatePath(dashboardPath);
+  return {ok:true,message:'Authorization withdrawn. Saved conversation memory cleared; future inference blocked.'};
+ }catch{return {ok:false,message:'Unable to confirm withdrawal. Contact support.'};}
+}
+export async function acceptServerFunding(_prev:{ok:boolean;message:string},f:FormData):Promise<{ok:boolean;message:string}>{
+ try{
+  const u=await me(),guild=String(f.get('guild')??'');await authorize(guild);
+  if(f.get('version')!==LEGAL_VERSION||f.get('responsibility')!=='on')return {ok:false,message:'Confirm shared funding responsibilities.'};
+  if(!await rpc<boolean>('m6143_server_accept',{p_guild:guild,p_user:u.id,p_version:LEGAL_VERSION}))return {ok:false,message:'Accept your personal agreements first at /agreement.'};
+  revalidatePath(dashboardPath);return {ok:true,message:'Server funding acknowledgment saved.'};
+ }catch{return {ok:false,message:'Unable to confirm acknowledgment. Check server permissions.'};}
 }

@@ -15,3 +15,6 @@ The dashboard and VPS are independently deployed and their operator flags must b
 
 
 M6.13 beta acceptance reported passed by owner. M6.14.1 audience hardening and successful live semantic acceptance are now explicit prerequisites to public activation; see [M6.14.1](m6141-safety.md).
+
+
+M6.14.2/3 additions: follow [compliance review](m6142-compliance.md) and resolve all written authorization/legal review blockers. Set CHROMATIC_COMPLIANCE_APPROVED=true on both deployments only after resolution; leave false in beta/rollback. Current user agreements and server funding acknowledgment are required. US adult-only public inference additionally requires live US jurisdiction; confirm actual location/capacity requirements with counsel. At M6.15 only, raise estimated moderation cap with `update public.service_controls set moderation_budget_microusd=100000000 where singleton;` and verify without resetting the ledger. This is not a provider invoice or guaranteed dollar limit. Retain $10 beta.

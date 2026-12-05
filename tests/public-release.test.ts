@@ -8,7 +8,7 @@ test('public mode needs independent approval and restricted modes remain restric
  assert.equal(runtimeMode({}),'preview');
  assert.equal(runtimeMode({CHROMATIC_MODE:'beta'}),'beta');
  for(const flag of [undefined,'false','TRUE','1'])assert.throws(()=>runtimeMode({CHROMATIC_MODE:'public',CHROMATIC_PUBLIC_APPROVED:flag}));
- assert.equal(runtimeMode({CHROMATIC_MODE:'public',CHROMATIC_PUBLIC_APPROVED:'true'}),'public');
+ assert.equal(runtimeMode({CHROMATIC_MODE:'public',CHROMATIC_PUBLIC_APPROVED:'true',CHROMATIC_COMPLIANCE_APPROVED:'true'}),'public');
  assert.throws(()=>runtimeMode({CHROMATIC_MODE:'unknown'}));
  assert.equal(modeAllows('preview','1','2','1','2',['3']),true);
  assert.equal(modeAllows('preview','1','4','1','2',['3']),false);
@@ -37,9 +37,9 @@ test('registration switches between guild and global without duplicate known com
  assert.throws(()=>registrationPlan('preview','x',[]));
 });
 test('public live verification is canonical, explicitly approved, never preview and live credentials only',()=>{
- const env={CHROMATIC_MODE:'public',CHROMATIC_PUBLIC_APPROVED:'true',VERCEL_ENV:'production',DASHBOARD_URL:'https://chromatic.bot',KID_LIVE_ENABLED:'true',KID_LIVE_ACCESS:'all',KID_LIVE_API:'https://kai-api.k-id.com/api/v1',NEXT_PUBLIC_KID_LIVE_BASE_URL:'https://kai-api.k-id.com/fapi/v1',KID_LIVE_SECRET_KEY:'kgs_live_fixture',NEXT_PUBLIC_KID_LIVE_PUBLISHABLE_KEY:'kgp_live_fixture'};
+ const env={CHROMATIC_MODE:'public',CHROMATIC_PUBLIC_APPROVED:'true',CHROMATIC_COMPLIANCE_APPROVED:'true',VERCEL_ENV:'production',DASHBOARD_URL:'https://chromatic.bot',KID_LIVE_ENABLED:'true',KID_LIVE_ACCESS:'all',KID_LIVE_API:'https://kai-api.k-id.com/api/v1',NEXT_PUBLIC_KID_LIVE_BASE_URL:'https://kai-api.k-id.com/fapi/v1',KID_LIVE_SECRET_KEY:'kgs_live_fixture',NEXT_PUBLIC_KID_LIVE_PUBLISHABLE_KEY:'kgp_live_fixture'};
  assert.equal(dashboardPublic(env),true);assert.equal(kidLiveTester('123',env),true);assert.equal(releaseLabel(env),'Public release');
- for(const override of [{CHROMATIC_MODE:'beta'},{CHROMATIC_PUBLIC_APPROVED:'false'},{VERCEL_ENV:'preview'},{DASHBOARD_URL:'https://example.com'},{KID_LIVE_ACCESS:'pilot'},{KID_LIVE_ENABLED:'false'},{KID_LIVE_SECRET_KEY:'kgs_test_fixture'}]){
+ for(const override of [{CHROMATIC_MODE:'beta'},{CHROMATIC_PUBLIC_APPROVED:'false'},{CHROMATIC_COMPLIANCE_APPROVED:'false'},{VERCEL_ENV:'preview'},{DASHBOARD_URL:'https://example.com'},{KID_LIVE_ACCESS:'pilot'},{KID_LIVE_ENABLED:'false'},{KID_LIVE_SECRET_KEY:'kgs_test_fixture'}]){
   const staged={...env,...override};assert.equal(dashboardPublic(staged),false);assert.equal(kidLiveTester('123',staged),false);
  }
  assert.equal(kidLiveTester('123',{...env,CHROMATIC_MODE:'beta',KID_LIVE_ACCESS:'pilot',KID_LIVE_USER_IDS:'123'}),true);

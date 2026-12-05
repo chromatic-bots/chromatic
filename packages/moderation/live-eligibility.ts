@@ -3,7 +3,7 @@ export type LiveReference={state:string;session_id:string|null;challenge_id:stri
 export type LiveAccess={sessionId:string|null;adult:boolean;memory:boolean};
 const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export class EligibilityDenied extends Error{
- readonly reason:'pending'|'chat_disabled'|'unavailable'|'adult_required'|'changed'|'verification_required';
+ readonly reason:'pending'|'chat_disabled'|'unavailable'|'adult_required'|'changed'|'verification_required'|'region';
  constructor(reason:EligibilityDenied['reason']){super('Live eligibility not confirmed');this.reason=reason;}
 }
 export function liveBackend(env:NodeJS.ProcessEnv=process.env){

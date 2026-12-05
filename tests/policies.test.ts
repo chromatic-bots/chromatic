@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {policies,policyMarkdown,policyNotice} from '../apps/dashboard/lib/policies.ts';
 
 test('public policy content and repository documents stay identical',()=>{
- for(const kind of ['terms','privacy'] as const){
+ for(const kind of ['terms','privacy','acceptable-use','subprocessors'] as const){
   assert.equal(readFileSync('docs/'+kind+'.md','utf8'),policyMarkdown(kind));
   const policy=policies[kind];
   assert.equal(new Set(policy.sections.map(s=>s.id)).size,policy.sections.length);
@@ -12,10 +12,10 @@ test('public policy content and repository documents stay identical',()=>{
   for(const l of policy.links)assert.equal(new URL(l.href).protocol,'https:');
  }
 });
-test('preview terms preserve payer, charges, rights and unresolved launch gates',()=>{
+test('hosted terms preserve payer, charges, rights and unresolved launch gates',()=>{
  const content=policyMarkdown('terms');
  for(const fragment of ['Personal funding','Server funding','Failed, partial, cancelled or repeated requests','not invoices','AGPL-3.0-only','mandatory consumer protections','support@chromatic.bot','does not guarantee inference access'])assert.ok(content.includes(fragment),fragment);
- assert.match(policyNotice,/before public launch/);
+ assert.match(policyNotice,/public availability is subject to provider authorization/i);
 });
 test('privacy explains optional memory, external processing and deletion limits',()=>{
  const content=policyMarkdown('privacy');
@@ -28,4 +28,6 @@ test('policy source and security references use the organization repository',()=
  for(const kind of ['terms','privacy'] as const)assert.ok(policies[kind].links.some(l=>l.href===base+'SECURITY.md'));
 });
 
-test('retired provider is absent from public policies',()=>{for(const kind of ['terms','privacy'] as const)assert.doesNotMatch(policyMarkdown(kind),/gemini/i);});
+test('retired provider is absent from public policies',()=>{for(const kind of ['terms','privacy','acceptable-use','subprocessors'] as const)assert.doesNotMatch(policyMarkdown(kind),/gemini/i);});
+
+ test('policies include accurate operator, key handling, consent and jurisdiction disclosures',()=>{assert.match(policyMarkdown('terms'),/Brandon Thery/);assert.match(policyMarkdown('terms'),/United States/);assert.match(policyMarkdown('privacy'),/AES-256-GCM/);assert.match(policyMarkdown('privacy'),/not end-to-end encryption/);assert.match(policyMarkdown('subprocessors'),/DigitalOcean/);assert.match(policyMarkdown('acceptable-use'),/mixed-age/);});

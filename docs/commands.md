@@ -83,3 +83,6 @@ See [age assurance operations](age-assurance.md). /verify opens canonical live a
 
 
 M6.13: /verify opens canonical live verification (pilot until approved public release). All hosted inference requires live adult verification, AI Chat permission and processing consent. /preferences model configures the personal default using an available model; server funding uses administrator settings. Public slash commands are guild-install only. Existing settings and safety controls remain in force.
+
+
+M6.14.3: /consent reports current agreement status and links to /agreement for explicit acceptance; /consent accept:false withdraws processing authorization and clears saved memory. Server managers acknowledge shared funding in the server dashboard. Public inference is for eligible adults in the United States only.

@@ -16,7 +16,7 @@ export const metadata:Metadata={title,description,openGraph:{title,description,t
 const steps=[
  {title:'Invite',copy:'Add Chromatic to a Discord server you manage.',icon:'server'},
  {title:'Configure',copy:'Connect a supported API key, select channels and roles, and set your usage limits.',icon:'settings'},
- {title:'Ask',copy:'Review the privacy notice, consent to processing, complete live adult verification, and start a conversation with /ask.',icon:'memory'}
+ {title:'Ask',copy:'Accept the current agreements, complete live adult verification, and start a conversation with /ask.',icon:'memory'}
 ] as const;
 const principles:{title:string;copy:string;icon:IconName}[]=[
  {title:'Open source',copy:'Inspect the code or run your own instance under AGPL-3.0.',icon:'home'},
@@ -43,7 +43,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{guild?:
     <p className="marketing-lead">Bring powerful AI models into your Discord community with customizable permissions, conversational memory and transparent usage controls.</p>
     <div className="marketing-actions"><Invite url={invite}/><a className="marketing-secondary" href={sourceUrl}>View on GitHub <span aria-hidden="true">↗</span></a></div>
     <p className="marketing-hero-note">Bring your own API key. Provider charges may apply.</p><p className="marketing-hero-note policy-entry-links">Review our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Notice</a>.</p>
-    <p className="marketing-preview-note">{publicAccess?'Any eligible server may install Chromatic. A server manager must configure and enable inference; users need live adult verification, AI Chat permission and processing consent. Provider charges and hosting limits apply.':'Hosted access is currently limited to approved testing servers and users. Installing the bot does not grant access to inference during restricted testing.'}</p>
+    <p className="marketing-preview-note">{publicAccess?'Any eligible server may install Chromatic. A server manager must configure and enable inference; US adult users need current agreement acceptance, live adult verification and AI Chat permission. Provider charges and hosting limits apply.':'Hosted access is currently limited to approved testing servers and users. Installing the bot does not grant access to inference during restricted testing.'}</p>
     {q.error==='login'&&<p role="alert">Discord sign-in could not be completed. <a href={loginPath}>Try again.</a></p>}
    </section>
    <figure className="marketing-figure"><div className="marketing-figure-header"><span className="marketing-figure-brand"><img src="/brand.svg" width="26" height="26" alt=""/>chromatic</span><span>Illustrative feature overview</span></div><FeatureGraphic/></figure>
@@ -51,6 +51,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{guild?:
    <section className="marketing-section marketing-principles" aria-labelledby="principles-heading"><div className="marketing-section-intro"><span className="marketing-kicker">Built around your community</span><h2 id="principles-heading">Control without unnecessary complexity.</h2><p>Choose your provider and configure your community's access. Prompts and selected context are sent to your chosen AI provider; Discord messages remain visible according to channel permissions.</p></div><div className="marketing-principle-grid">{principles.map(item=><article key={item.title}><Icon name={item.icon} size={22}/><div><h3>{item.title}</h3><p>{item.copy}</p></div></article>)}</div></section>
    <section className="marketing-final"><div><h2>Make Discord your AI workspace.</h2><p>{publicAccess?'Get started with hosted Chromatic or self-host from the source.':'Explore the hosted preview or self-host from the source.'}</p></div><div className="marketing-actions"><Invite url={invite}/><a className="marketing-secondary" href={dashboardPath}>Open dashboard</a></div></section>
   </main>
-  <footer className="marketing-footer"><div className="marketing-footer-inner"><div><Brand/><p>Open-source · AGPL-3.0 · {label}</p></div><nav aria-label="Footer navigation"><a href={sourceUrl}>GitHub</a><a href={docsUrl}>Documentation</a><a href="/commands">Commands</a><a href="mailto:support@chromatic.bot">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href={dashboardPath}>Dashboard</a></nav></div></footer>
+  <footer className="marketing-footer"><div className="marketing-footer-inner"><div><Brand/><p>Open-source · AGPL-3.0 · {label}</p></div><nav aria-label="Footer navigation"><a href={sourceUrl}>GitHub</a><a href={docsUrl}>Documentation</a><a href="/commands">Commands</a><a href="mailto:support@chromatic.bot">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a> · <a href="/acceptable-use">Acceptable use</a> · <a href="/subprocessors">Third-party processing</a> · <a href="/agreement">Agreements</a><a href={dashboardPath}>Dashboard</a></nav></div></footer>
  </div>;
 }

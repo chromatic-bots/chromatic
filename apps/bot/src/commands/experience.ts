@@ -3,6 +3,7 @@ import {Database} from '../db.ts';
 import {liveAccess,eligibilityMessage} from '../eligibility.ts';
 import {safetyHealth} from '../safety-health.ts';
 import {allowed as rolesAllowed,containsLikelyKey} from '../policy.ts';
+import {currentAssent,LEGAL_VERSION} from '../../../../packages/config/legal.ts';
 import {fundingSuggestions,modelSuggestions,maySuggest,type SuggestionSettings,type SuggestionRole} from '../suggestions.ts';
 import {limitRanges,adminCommands,modelChoices,modelChoiceGroups} from './catalog.ts';
 import {isProvider,validModel} from '../../../../packages/providers/catalog.ts';
@@ -22,7 +23,7 @@ const text=(s:string)=>s.slice(0,1900);
 const safe=(s:string)=>s.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,100);
 const format=(s:Settings|undefined)=>s?'Enabled: '+s.enabled+'\nDefault model: '+(s.model?s.provider+' / '+s.model:'Not set')+'\nFunding: '+s.allowed_funding+' / default '+(s.funding_source??'not set')+'\nChannels: '+s.allowed_channels.length+'\nThread access: '+(s.thread_mode??'channel')+'\nMemory allowed: '+s.memory_enabled+'\nResponse character limit: '+(s.response_char_limit??2000)+'\nOptional models: '+s.allowed_models.length:'No server configuration. Run /setup.';
 const helpSections:Record<string,[string,string]> = {
- start:['Getting started','Use /setup if you manage the server. Add a provider key at the dashboard (never paste a key in Discord), configure channels, roles and a model. Review /privacy, run /consent accept:true, complete live adult verification with /verify, then use /ask. Your provider may charge you.'],
+ start:['Getting started','Use /setup if you manage the server. Add a provider key at the dashboard (never paste a key in Discord), configure channels, roles and a model. Review and accept the current agreements at chromatic.bot/agreement, complete live adult verification with /verify, then use /ask. Your provider may charge you.'],
  ai:['AI and models','/ask prompt [funding] [model] [private] — ask an approved model. /models — list compatible models. Mention the bot or use the configured prefix if enabled. Private replies do not use or save conversation memory. /ask-adult requires live adult verification, an age-restricted Discord channel and always replies privately.'],
  memory:['Memory','/memory mode:on|off|status|clear — personal preference or server history. /reset clears your saved context in this conversation only. Up to five exchanges per scope, 24 hours; clearing does not delete Discord messages.'],
  personal:['Personal account','/profile, /keys, /preferences funding, /usage scope:personal. Manage credentials and account deletion on the website. No API keys in Discord.'],
@@ -72,10 +73,9 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
  if(name==='report'){await reply('Report Chromatic abuse or inappropriate output privately to support@chromatic.bot. Include the Discord message link, approximate time and brief description when safe. Do not forward illegal material, API keys or sensitive transcripts. Use Discord reporting for violations of its rules. Appeals about blocked requests or suspensions may use the same email.');return true;}
  if(name==='consent'){
   const accept=i.options.getBoolean('accept');
-  const disclosure='Chromatic sends your explicit AI prompt, server instructions and selected conversation context to OpenAI for mandatory safety classification, even when using Claude. Generated text is checked before delivery. Your chosen provider receives the authorized inference request. Private replies also require safety processing. Read '+site+'/privacy and '+site+'/terms. Use /consent accept:true to authorize this processing or accept:false to withdraw and clear saved conversation history. Provider copies and previous charges are unaffected.';
-  if(accept===null){const rows=await c.db.rows<{policy_version:string}>('moderation_consents',{user_id:user},{select:'policy_version'});await reply('Current consent: '+(rows.length?'Accepted':'Not accepted')+'\n'+disclosure);return true;}
-  await c.db.rpc<boolean>('m66_consent',{p_user:user,p_accept:accept});
-  await reply(accept?'Authorization saved. '+disclosure:'Authorization withdrawn. Saved conversation history cleared. Future AI inference is blocked until you authorize again.');return true;
+  if(accept===false){await c.db.rpc<boolean>('m66_consent',{p_user:user,p_accept:false});await reply('Authorization withdrawn. Saved conversation history cleared. Future inference is blocked until you accept the current agreements again. Prior provider processing and charges are unaffected.');return true;}
+  const rows=await c.db.rows<{policy_version:string;legal_version:string|null;us_declared:boolean}>('moderation_consents',{user_id:user},{select:'policy_version,legal_version,us_declared'});
+  await reply('Current agreement '+LEGAL_VERSION+': '+(currentAssent(rows[0])?'Accepted':'Not accepted')+'\nReview and explicitly accept at '+site+'/agreement. OpenAI performs mandatory input, context and output safety checks even for Claude. Your selected provider receives inference. Provider charges can apply even if output is withheld. Use /consent accept:false to withdraw and clear saved memory.');return true;
  }
  if(name==='help'){await i.editReply(help(c,user,await liveAdmin(i).catch(()=>false)));return true;}
  if(name==='ping'){await reply('Chromatic is responding. Discord gateway heartbeat: '+Math.max(0,Math.round(c.client.ws.ping))+' ms.');return true;}

@@ -7,7 +7,7 @@ begin
  begin perform public.m67_visibility(g,'invalid');raise exception 'invalid accepted'; exception when raise_exception then if sqlerrm<>'Invalid visibility' then raise; end if; end;
  update public.guild_settings set enabled=true,provider='openai',model='gpt-4o-mini',allowed_channels=array[ch],funding_source='personal' where guild_id=g;
  insert into public.role_policies(guild_id,role_id,allowed) values(g,ro,true);
- perform public.m66_consent(u,true);
+ perform public.m6143_accept(u,'2026-12-05-v1',true);
  r:=public.m66_reserve(req,g,u,ch,array[ro],10,'personal',null,null,false);
  if r->>'reason' is distinct from 'visibility' then raise exception 'legacy visibility bypass %',r; end if;
  r:=public.m67_reserve(req,g,u,ch,array[ro],10,'personal',null,null,false);

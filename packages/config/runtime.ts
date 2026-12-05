@@ -4,11 +4,11 @@ export function modeAllows(mode:RuntimeMode,guild:string,user:string,testGuild:s
 
 // Public release approval is intentionally separate from mode.
 export function publicApproved(env:NodeJS.ProcessEnv=process.env):boolean{
- return env.CHROMATIC_MODE==='public'&&env.CHROMATIC_PUBLIC_APPROVED==='true';
+ return env.CHROMATIC_MODE==='public'&&env.CHROMATIC_PUBLIC_APPROVED==='true'&&env.CHROMATIC_COMPLIANCE_APPROVED==='true';
 }
 export function runtimeMode(env:NodeJS.ProcessEnv=process.env):RuntimeMode{
  const mode=parseMode(env.CHROMATIC_MODE);
- if(mode==='public'&&!publicApproved(env))throw Error('Public release requires explicit operator approval');
+ if(mode==='public'&&!publicApproved(env))throw Error('Public release requires explicit operator and compliance approval');
  return mode;
 }
 export function prefixAllowed(mode:RuntimeMode,value:string|undefined):boolean{

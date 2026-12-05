@@ -53,3 +53,7 @@ Preview and beta remain restricted; public mode requires explicit approval on th
 
 ### Website typography
 The dashboard build and dev scripts fetch the official Satoshi and Switzer variable WOFF2 fonts from ITF Fontshare for licensed self-hosting. These proprietary freeware fonts are not AGPL assets and are deliberately ignored by Git. See https://www.fontshare.com/licenses/itf-ffl and the official family pages. Build/dev require access to api.fontshare.com and cdn.fontshare.com; unavailable or invalid fonts stop the build rather than substitute another font. Browsers request the fonts from the deployed website, not Fontshare. Titles use Satoshi 660, the wordmark Satoshi 720 and other text Switzer 410. Third-party hosted verification frames may use their own typography.
+
+
+## Hosted policies and compliance
+[Terms](docs/terms.md) · [Privacy](docs/privacy.md) · [Acceptable use](docs/acceptable-use.md) · [Third-party processing](docs/subprocessors.md). Hosted inference requires explicit current agreements at /agreement, live verified adult eligibility, and server policy. Shared funding requires server acknowledgment. See [prelaunch compliance review](docs/m6142-compliance.md); do not enable public approval flags until account-specific authorizations and qualified review are complete.
