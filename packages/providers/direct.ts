@@ -1,5 +1,5 @@
 import {openai,ProviderError,type ChatMessage,type InferenceResult} from './index.ts';
-import {models,validModel,validateCredential,type ProviderId,type ProviderCredential} from './catalog.ts';
+import {models,validModel,validateCredential,responsesOnly,type ProviderId,type ProviderCredential} from './catalog.ts';
 function headers(p:ProviderId,c:ProviderCredential):Record<string,string>{
  if(p==='openai')return {Authorization:'Bearer '+c.apiKey};
  return {'x-api-key':c.apiKey,'anthropic-version':'2023-06-01',...(c.workspaceId?{'anthropic-workspace-id':c.workspaceId}:{})};
@@ -18,6 +18,13 @@ function result(answer:string,inputTokens:number,outputTokens:number):InferenceR
 export async function inferDirect(p:ProviderId,cred:ProviderCredential,model:string,prompt:string,instructions:string,maxTokens:number,history:ChatMessage[]=[]):Promise<InferenceResult>{
  if(!validModel(p,model)||!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>1024)throw new ProviderError('model');
  const c=validateCredential(p,cred);
+ if(p==='openai'&&responsesOnly(model)){
+  // Synchronous, stateless request; never submit background work or retry with a different model/key.
+  const d=await request(p,c,'https://api.openai.com/v1/responses',{model,instructions,input:[...history,{role:'user',content:prompt}],max_output_tokens:maxTokens,store:false}) as {status?:string;output?:{type?:string;role?:string;content?:{type?:string;text?:string}[]}[];usage?:{input_tokens?:number;output_tokens?:number}};
+  if(d.status!=='completed'&&d.status!=='incomplete')throw new ProviderError('usage');
+  const answer=(d.output??[]).filter(x=>x.type==='message'&&x.role==='assistant').flatMap(x=>x.content??[]).filter(x=>x.type==='output_text'&&typeof x.text==='string').map(x=>x.text).join('');
+  return result(answer,count(d.usage?.input_tokens),count(d.usage?.output_tokens));
+ }
  if(p==='openai')return openai.infer(c.apiKey,model,prompt,instructions,maxTokens,history);
  const messages=[...history,{role:'user',content:prompt}];
  if(p==='anthropic'){

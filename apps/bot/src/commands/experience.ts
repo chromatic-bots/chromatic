@@ -4,7 +4,7 @@ import {liveAccess,eligibilityMessage} from '../eligibility.ts';
 import {safetyHealth} from '../safety-health.ts';
 import {allowed as rolesAllowed,containsLikelyKey} from '../policy.ts';
 import {fundingSuggestions,modelSuggestions,maySuggest,type SuggestionSettings,type SuggestionRole} from '../suggestions.ts';
-import {limitRanges,adminCommands,modelChoices} from './catalog.ts';
+import {limitRanges,adminCommands,modelChoices,modelChoiceGroups} from './catalog.ts';
 import {isProvider,validModel} from '../../../../packages/providers/catalog.ts';
 
 type Settings=SuggestionSettings&{thread_mode?:string;prefix:string;funding_source:string|null;memory_enabled:boolean;system_instructions:string;[key:string]:unknown};
@@ -112,7 +112,7 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
   const ch=await i.guild!.channels.fetch(i.channelId);const parent=ch?.isThread()?ch.parentId:null;
   if(!maySuggest(s,parent??i.channelId,[...member.roles.cache.keys()],roles,!c.serviceDisabled&&service[0]?.inference_enabled===true)||parent&&(s.thread_mode!=='both'&&s.thread_mode!=='threads')||!parent&&s.thread_mode==='threads'){await reply('No models available here. Check channel and role permissions or ask an administrator.');return true;}
   const lines=[];for(const f of fundingSuggestions(s.allowed_funding,'')){const keys=await keyProviders(c,f.value==='guild'?'guild':'user',f.value==='guild'?guild:user);lines.push(f.name+': '+(modelSuggestions(s,'',f.value,keys).map(m=>m.name).join(', ')||'No compatible configured credential'));}
-  await reply(lines.join('\n')+'\nPreferred payer: '+(pref[0]?.preferred_funding??'Server default')+'. Key presence does not guarantee provider availability.');return true;
+  await reply(lines.join('\n')+'\nPreferred payer: '+(pref[0]?.preferred_funding??'Server default')+'. Search the /ask model field for all permitted choices. Key presence does not guarantee provider availability.');return true;
  }
  const sub=i.options.getSubcommand();
  if(sub==='visibility'){const v=i.options.getString('mode',true);if(!['public','private','private-only'].includes(v)||!await liveAdmin(i)){await reply('Invalid setting or permission denied.');return true;}await c.db.rpc('m67_visibility',{p_guild:guild,p_mode:v});await reply('Response visibility saved: '+v+'.');return true;}
@@ -161,7 +161,8 @@ async function renderSetup(i:ChatInputCommandInteraction|Component,c:Context,ste
   rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(link('Server provider settings',dash(guild)+'#providers'),link('My provider settings',dash()+'#credentials')));
  }else if(step==='model'){
   desc='Choose a supported default model. The provider account must permit this model; configuration does not prove live access.';
-  rows.push(choices(i,'model',modelChoices.map(x=>({label:x.name,value:x.value}))));
+  desc+=' The menus contain different model groups; /config model supports search. Deprecated models may retire soon.';
+  modelChoiceGroups.forEach((group,n)=>rows.push(choices(i,'model-'+n,group.map(x=>({label:x.name,value:x.value})))));
  }else if(step==='channel'){
   desc='Select one permitted text or announcement channel to add. Repeat for more channels. Remove with /config channel action:remove.';
   rows.push(new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(new ChannelSelectMenuBuilder().setCustomId(setupId(i,'channel')).setPlaceholder('Add an allowed channel').addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement).setMinValues(1).setMaxValues(1)));
@@ -196,7 +197,7 @@ export async function handleSetupComponent(i:Component,c:Context){
  if(action==='step'&&i.isStringSelectMenu()){const step=i.values[0];await renderSetup(i,c,setupSteps.some(([key])=>key===step)?step:'overview');return true;}
  let op='patch',target:string|null=null,value:string|null=null,patch:Record<string,unknown>={};
  if(action==='funding'&&i.isStringSelectMenu()){const [mode,payer]=i.values[0].split(':');if(!['both','personal','guild'].includes(mode)||!['personal','guild'].includes(payer))throw Error('Invalid funding');patch={allowed_funding:mode,funding_source:payer};}
- else if(action==='model'&&i.isStringSelectMenu()){value=i.values[0];if(!modelChoices.some(x=>x.value===value))throw Error('Invalid model');op='model-default';}
+ else if((action==='model'||/^model-[0-9]+$/.test(action))&&i.isStringSelectMenu()){value=i.values[0];if(!modelChoices.some(x=>x.value===value))throw Error('Invalid model');op='model-default';}
  else if(action==='channel'&&i.isChannelSelectMenu()){const ch=await i.guild!.channels.fetch(i.values[0],{force:true});if(!ch||![ChannelType.GuildText,ChannelType.GuildAnnouncement].includes(ch.type))throw Error('Invalid channel');op='channel-add';target=ch.id;}
  else if(action==='role'&&i.isRoleSelectMenu()){const role=await i.guild!.roles.fetch(i.values[0],{force:true});if(!role)throw Error('Invalid role');op='role-allow';target=role.id;}
  else if(action==='memory'&&i.isStringSelectMenu()){if(!['on','off'].includes(i.values[0]))throw Error('Invalid memory mode');patch={memory_enabled:i.values[0]==='on'};}
@@ -205,6 +206,6 @@ export async function handleSetupComponent(i:Component,c:Context){
  else throw Error('Invalid setup control');
  if(!await liveAdmin(i))throw Error('Permission changed');
  const result=await c.db.rpc<{ok:boolean;reason?:string}>('m65_config',{p_guild:guild,p_action:op,p_patch:patch,p_target:target,p_value:value,p_rpm:null});
- await renderSetup(i,c,action==='disable'?'enable':action,result.ok?'✓ Saved.':(result.reason??'Configuration rejected.'));
+ await renderSetup(i,c,action==='disable'?'enable':action.startsWith('model-')?'model':action,result.ok?'✓ Saved.':(result.reason??'Configuration rejected.'));
  return true;
 }

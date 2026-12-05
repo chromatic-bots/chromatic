@@ -1,4 +1,4 @@
-import {isProvider,validModel,providerNames,type ProviderId} from '../../../packages/providers/catalog.ts';
+import {isProvider,validModel,providerNames,modelLabel,type ProviderId} from '../../../packages/providers/catalog.ts';
 
 export type Funding='personal'|'guild';
 export type Suggestion={name:string;value:string};
@@ -29,14 +29,14 @@ export function modelSuggestions(s:SuggestionSettings,query:string,selectedFundi
  const compatible=(p:ProviderId)=>selectedFunding===null||configuredProviders!.has(p);
  const choices:Suggestion[]=[];
  if(isProvider(s.provider)&&validModel(s.provider,s.model)&&compatible(s.provider)){
-  choices.push({name:'Server default · '+providerNames[s.provider]+' / '+s.model,value:DEFAULT_MODEL});
+  choices.push({name:'Server default · '+providerNames[s.provider]+' / '+modelLabel(s.model!),value:DEFAULT_MODEL});
  }
  for(const pair of new Set(s.allowed_models)){
   const [provider,model]=pair.split(':');
   if(pair!==provider+':'+model||!isProvider(provider)||!validModel(provider,model)||!compatible(provider))continue;
   // Retain the explicit model ID when explicitly allowed, even if currently default.
   // Unlike the default alias, this choice stays pinned to that model at admission.
-  choices.push({name:providerNames[provider]+' / '+model,value:pair});
+  choices.push({name:providerNames[provider]+' / '+modelLabel(model),value:pair});
  }
  return filtered(choices,query);
 }

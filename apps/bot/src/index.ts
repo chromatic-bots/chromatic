@@ -8,7 +8,7 @@ import {inferDirect} from '../../../packages/providers/direct.ts';
 import {providerNames,validModel,type ProviderId,type ProviderCredential} from '../../../packages/providers/catalog.ts';
 import {modeAllows,parseMode} from '../../../packages/config/runtime.ts';
 import {Database} from './db.ts';
-import {extraCommands} from './commands/catalog.ts';
+import {extraCommands,catalogSuggestions} from './commands/catalog.ts';
 import {handleExtra,handleHelpSelect,handleSetupComponent} from './commands/experience.ts';
 import {liveAccess,eligibilityMessage} from './eligibility.ts';
 import {allowsAudience,checkUnchanged,inferenceInstructions,type LiveAccess} from '../../../packages/moderation/live-eligibility.ts';
@@ -153,6 +153,11 @@ const memoryCommand=new SlashCommandBuilder().setName('memory').setDescription('
 const resetCommand=new SlashCommandBuilder().setName('reset').setDescription('Clear your conversation memory in this channel').setContexts(InteractionContextType.Guild);
 // Autocomplete reads only current policy and, when selected, the payer's provider metadata.
 async function autocomplete(i:AutocompleteInteraction){
+ if(i.commandName==='config'){
+  const allowedAdmin=!!i.guildId&&allowed(i.guildId,i.user.id)&&!stopping&&i.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
+  const focused=i.options.getFocused(true);
+  await i.respond(allowedAdmin&&focused.name==='model'?catalogSuggestions(String(focused.value)):[]).catch(()=>{});return;
+ }
  if(i.commandName!=='ask'&&i.commandName!=='ask-adult'){await i.respond([]).catch(()=>{});return;}
  const guild=i.guildId;
  if(!guild||!allowed(guild,i.user.id)||stopping||process.env.CHROMATIC_INFERENCE_DISABLED==='true'||activeSuggestions>=8){
