@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 
-const graphic=readFileSync(new URL('../apps/dashboard/app/feature-graphic.tsx',import.meta.url),'utf8');
-const css=readFileSync(new URL('../apps/dashboard/app/globals.css',import.meta.url),'utf8');
+const graphic=readFileSync('apps/dashboard/app/feature-graphic.tsx','utf8');
+const css=readFileSync('apps/dashboard/app/globals.css','utf8');
 
 test('feature overview uses three independent intrinsic-ratio SVGs in an HTML grid',()=>{
  assert.match(graphic,/<div className="marketing-graphic" role="group"/);
