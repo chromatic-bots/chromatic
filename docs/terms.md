@@ -2,13 +2,13 @@
 
 Last revised: December 5, 2026
 
-Hosted service policy version 2026-12-05-v1. Applies to authorized beta use upon acceptance; public availability is subject to provider authorization, legal review and explicit launch approval. Independent self-hosted instances are not governed by these hosted terms.
+Hosted service policy version 2026-12-05-v1. Applies to authorized hosted use upon acceptance; availability is subject to provider authorization, legal review and explicit release approval. Independent self-hosted instances are not governed by these hosted terms.
 
 ## 1. Scope of the service
 
 Chromatic is operated by Brandon Thery as an individual sole proprietor in Sewell, New Jersey, United States. Chromatic is not an LLC or affiliated with Discord, OpenAI, Anthropic or k-ID. For support, privacy, security and correspondence requests, email support@chromatic.bot.
 
-These terms govern the official hosted bot, website and related services, not independent self-hosted instances. Hosted inference is free BYOK: the member or server supplies an authorized API credential and its provider account pays for inference. Installing or signing in does not guarantee inference access. Beta access remains restricted and public access is subject to explicit approval.
+These terms govern the official hosted bot, website and related services, not independent self-hosted instances. Hosted inference is free BYOK: the member or server supplies an authorized API credential and its provider account pays for inference. Installing or signing in does not guarantee inference access. Restricted deployments may limit access; public availability requires explicit release approval.
 
 ## 2. Eligibility and account authority
 
@@ -16,7 +16,7 @@ Hosted inference is available only to persons age 18 or older who have reached l
 
 Provider eligibility may be narrower than Discord eligibility. Review the selected provider's age, account, regional and usage requirements before using the Service. Availability of a provider does not establish eligibility for every user or deployment.
 
-Age assurance uses k-ID in a live verification environment and separate restricted development testing. Access may be limited during beta. Use synthetic details in the test flow only; live verification uses your own accurate information and k-ID's notices. Do not submit another person's information. Test records never grant live privileges. For hosted inference, inference requires live adult verification and AI Chat permission; AI Memory additionally requires live memory permission. Removing verification disables inference until eligible verification is confirmed again. Verified adults may use the private age-restricted Discord command subject to mandatory safety rules. Hosted inference is not offered to minors, even with guardian permission.
+Age assurance uses k-ID in a live verification environment and separate restricted development testing. Access may be limited in restricted deployments. Use synthetic details in the test flow only; live verification uses your own accurate information and k-ID's notices. Do not submit another person's information. Test records never grant live privileges. For hosted inference, inference requires live adult verification and AI Chat permission; AI Memory additionally requires live memory permission. Removing verification disables inference until eligible verification is confirmed again. Verified adults may use the private age-restricted Discord command subject to mandatory safety rules. Hosted inference is not offered to minors, even with guardian permission.
 
 Before inference you must explicitly accept the current Terms and Acceptable Use policy, acknowledge the Privacy Notice, authorize mandatory safety processing and selected-provider inference, and confirm age, US location and authority. Acceptance is account-level across servers. A server manager must separately acknowledge shared funding responsibilities. A changed policy version requires fresh acceptance. You may withdraw authorization, stop using the service or delete your account without accepting new terms.
 

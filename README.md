@@ -16,13 +16,13 @@ npm run build
 npm run dev -w @chromatic/dashboard
 npm run start -w @chromatic/bot
 ```
-Run bot and dashboard in separate terminals. Generate/commit package-lock.json before reproducible CI/Docker release; use npm ci thereafter. Keep preview mode until authorized beta. Docker: `docker compose up -d --build` for the bot after lockfile exists. See docs/m6-release.md for staging, provider setup, backup, rollback, and deployment gates.
+Run bot and dashboard in separate terminals. Generate/commit package-lock.json before reproducible CI/Docker release; use npm ci thereafter. For development use preview or an isolated beta; official production uses the operator-approved release configuration. Docker: `docker compose up -d --build` for the bot after lockfile exists. See docs/m6-release.md for staging, provider setup, backup, rollback, and deployment gates.
 
 All inference uses the selected user's or guild's provider key, no silent fallback. Memory optional, five turns / 24 hours; 30-day usage metadata. No subscriptions or funded inference enabled. See draft [privacy](docs/privacy.md) and [terms](docs/terms.md). Provider API charges are separate from chromatic. Licensed AGPL-3.0-only; see LICENSE.
 
 ### Website routes
 
-The public website is at `/`; sign in with Discord to access `/dashboard` for personal and server settings. The public Invite to server link opens Discord's installation flow without a dashboard session, using the existing least-privilege bot scopes and permissions. Installation does not bypass preview/beta runtime restrictions. `/privacy` and `/terms` are public; expanded hosted terms and privacy drafts are published for review, not final acceptance. Final operator identity, eligibility, assent and legal review remain prelaunch gates.
+The public website is at `/`; sign in with Discord to access `/dashboard` for personal and server settings. The public Invite to server link opens Discord's installation flow without a dashboard session, using the existing least-privilege bot scopes and permissions. Installation does not bypass server configuration, eligibility, current agreements, moderation, or restricted deployment modes. `/privacy` and `/terms` are public; hosted users accept the current agreements at `/agreement`.
 
 ## Repository and development workflow
 
@@ -44,11 +44,11 @@ Hosted AI requests require explicit `/consent` authorization and mandatory text 
 
 ## M6.7 test foundation
 
-See [age assurance operations](docs/age-assurance.md). /verify opens canonical live age assurance (pilot until approved public release); separate development test results cannot unlock live privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Hosted inference requires verified adults and AI Chat permission; general responses remain age-appropriate and adult requests are private and stateless in age-restricted channels. Under-18 support is deferred pending a separate compliance review. Final legal review remains outstanding. Public runtime capability is implemented in M6.13, but activation remains blocked by explicit operator approval pending final policy and operational acceptance. See [public activation and rollback](docs/m613-public-release.md).
+See [age assurance operations](docs/age-assurance.md). /verify opens canonical live age assurance (available to eligible accounts in approved public mode); separate development test results cannot unlock live privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Hosted inference requires verified adults and AI Chat permission; general responses remain age-appropriate and adult requests are private and stateless in age-restricted channels. Under-18 support is deferred pending a separate compliance review. M6.15 public soft-launch cutover is operator-approved; see the live acceptance checklist for deployment status. See [public activation and rollback](docs/m613-public-release.md).
 
 
 ## Release modes (M6.13)
-Preview and beta remain restricted; public mode requires explicit approval on the bot and website. Hosted inference requires verified adult eligibility, AI Chat permission, consent, and administrator-configured server access. Public mode is not activated merely by deploying this source. See [release runbook](docs/m613-public-release.md) for activation and rollback.
+Preview and beta remain restricted; public mode requires explicit approval on the bot and website. Hosted inference requires verified adult eligibility, AI Chat permission, consent, and administrator-configured server access. Public mode is not activated merely by deploying this source. See [public cutover](docs/m615-public-cutover.md) and [release runbook](docs/m613-public-release.md) for activation, acceptance and rollback.
 
 
 ### Website typography

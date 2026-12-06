@@ -2,7 +2,7 @@
 
 Last revised: December 5, 2026
 
-Hosted service policy version 2026-12-05-v1. Applies to authorized beta use upon acceptance; public availability is subject to provider authorization, legal review and explicit launch approval. Independent self-hosted instances are not governed by these hosted terms.
+Hosted service policy version 2026-12-05-v1. Applies to authorized hosted use upon acceptance; availability is subject to provider authorization, legal review and explicit release approval. Independent self-hosted instances are not governed by these hosted terms.
 
 ## 1. Scope
 

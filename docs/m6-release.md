@@ -1,5 +1,7 @@
 # M6 verification and release gates
 
+> Historical milestone notes below describe the state at their recorded dates. For current public cutover and acceptance, see [M6.15](m615-public-cutover.md).
+
 ## Current status
 
 Release candidate source, not public launch. Existing Supabase project has the M6 migrations. No hosting purchases, DNS changes, global command deployment, or public mode activation were made.

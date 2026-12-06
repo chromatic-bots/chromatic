@@ -1,6 +1,6 @@
 # Chromatic Discord command reference (M6.5)
 
-Chromatic is an AI access service, not a source of free provider credits. API keys belong in the authenticated dashboard, never a Discord message, command, or modal. Provider requests may incur charges. Hosted release mode restrictions apply until explicit public activation. All commands are server-only.
+Chromatic is an AI access service, not a source of free provider credits. API keys belong in the authenticated dashboard, never a Discord message, command, or modal. Provider requests may incur charges. Public installations do not require a guild allowlist in approved public mode; restricted deployments retain release-mode checks. All commands are server-only.
 
 ## Getting started
 
@@ -72,17 +72,17 @@ For threads, grant View Channel, Read Message History, and Send Messages in Thre
 
 This reference describes source in M6.5, not proof that the VPS has deployed it. Apply the additive M6.5 migration in isolated staging, run SQL smoke tests, stop old bot processes, then deploy the new runtime. Before public listing, verify every command in live Discord, test a separate server and multiple members, configure the official support link, complete the provider/content-safety/legal gates, and arrange an authorized BYOK reviewer test path with Top.gg. No public credentials or unrestricted test credits. See [Top.gg guidelines](https://support.top.gg/hc/en-us/articles/23146912808988-Discord-Bot-Guidelines).
 
-Advanced analytics, credential editing, private account deletion and future billing remain website operations. The setup wizard is resumable from persisted settings, not a separate draft transaction. Each selection saves immediately; enablement requires explicit confirmation. A conservative credential-pattern guard blocks likely API keys in prompts and outputs, but independent semantic content moderation and provider eligibility controls remain open. No billing or paid inference enabled.
+Advanced analytics, credential editing, private account deletion and future billing remain website operations. The setup wizard is resumable from persisted settings, not a separate draft transaction. Each selection saves immediately; enablement requires explicit confirmation. A conservative credential-pattern guard and mandatory independent safety checks protect inference; live adult eligibility and current agreements are required. No billing or paid inference enabled.
 
 ## M6.7 test foundation
 
-See [age assurance operations](age-assurance.md). /verify opens canonical live age assurance (pilot until approved public release); separate development test results cannot unlock live privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Hosted inference requires verified adults and AI Chat permission; general responses remain age-appropriate and adult requests are private and stateless in age-restricted channels. Under-18 support is deferred pending a separate compliance review. Final legal review remains outstanding. Public runtime capability is implemented but activation requires explicit M6.15 approval after final policy review. See [release runbook](m613-public-release.md).
+See [age assurance operations](age-assurance.md). /verify opens canonical live age assurance (all eligible accounts in approved public mode); separate development test results cannot unlock live privileges. /config visibility mode:public|private|private-only and the dashboard control delivery. Hosted inference requires verified adults and AI Chat permission; general responses remain age-appropriate and adult requests are private and stateless in age-restricted channels. Under-18 support is deferred pending a separate compliance review. See the M6.15 cutover checklist for live acceptance; server permissions, current agreements and mandatory moderation remain required. See [release runbook](m613-public-release.md).
 
 ### M6.11.1
 /verify opens production age assurance; /verify/live redirects there. /ask-adult stays age-restricted and ephemeral. /config limits limit:response_char_limit value:4000 configures the total response character budget (2,000–10,000, default 2,000), including the footer. The provider output token limit is separate. Long answers may be shortened and messages are split at natural boundaries where practical; code blocks crossing message boundaries may not render as a single block.
 
 
-M6.13: /verify opens canonical live verification (pilot until approved public release). All hosted inference requires live adult verification, AI Chat permission and processing consent. /preferences model configures the personal default using an available model; server funding uses administrator settings. Public slash commands are guild-install only. Existing settings and safety controls remain in force.
+M6.13: /verify opens canonical live verification (all eligible accounts in approved public mode). All hosted inference requires live adult verification, AI Chat permission and processing consent. /preferences model configures the personal default using an available model; server funding uses administrator settings. Public slash commands are guild-install only. Existing settings and safety controls remain in force.
 
 
 M6.14.3: /consent reports current agreement status and links to /agreement for explicit acceptance; /consent accept:false withdraws processing authorization and clears saved memory. Server managers acknowledge shared funding in the server dashboard. Public inference is for eligible adults in the United States only.

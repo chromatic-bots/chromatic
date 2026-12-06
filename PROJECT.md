@@ -1,6 +1,6 @@
 # chromatic — PROJECT.md
 
-Status: M6 release candidate hosted in preview; owner verified hosted inference and VPS reboot recovery; security, provider beta and launch gates outstanding | 2026-12-03 | Repository: chromatic-bots/chromatic (public)
+Status: M6.15 public soft-launch cutover approved by owner; deployment and new-guild acceptance pending | 2026-12-06 | Repository: chromatic-bots/chromatic (public)
 
 ## Mission and working agreement
 
@@ -106,7 +106,7 @@ Encrypt provider keys at rest with authenticated encryption (AES-256-GCM propose
 
 ## Roadmap
 
-M5 accepted by owner; M6 release candidate under verification. Public launch not approved. M1–M6 are Discord launch scope; M7–M13 are post-launch development. Slack discovery and architecture planning may begin after the Discord launch-readiness work, without activating new production services.
+M5 accepted by owner; M6.15 public soft-launch cutover approved by owner on 2026-12-06; live VPS, Discord installation and new-guild acceptance remain to be confirmed. M1–M6 are Discord launch scope; M7–M13 are post-launch development. Slack discovery and architecture planning may begin after the Discord launch-readiness work, without activating new production services.
 
 ### M1 — Foundation
 - [ ] Establish workspace, pinned dependencies, TypeScript configuration, environment validation, CI, README and owner-approved open-source license.
@@ -429,3 +429,7 @@ Owner confirmed live moderation probe and all 11 semantic evaluation fixtures pa
 Owner confirmed M6.14.1.1 inference works; moderation connectivity and 11 live classifier fixtures passed. Owner approved adult-only US launch, sole proprietor operator, free BYOK and shared funding subject to written provider approval, support@chromatic.bot, $100 estimated monthly moderation cap at M6.15 only. See docs/m6142-compliance.md for actual contract blockers and docs/terms.md, privacy.md, acceptable-use.md, subprocessors.md. Versioned legal acceptance required for inference, shared funding acknowledgment, US declaration plus live US jurisdiction check in public mode, separate compliance approval flag. Existing beta remains restricted; no public authorization, no actual spend increase, no future LLC represented. Legal review and written account-specific provider/Discord agreements remain blockers. M6.14.4 operations, M6.14.5 distribution/final audit, M6.15 activation remain.
 
 Production migration 20261205233724_m6143_legal_assent applied following successful CI 47583301286. Verified all three existing credentials and one prior processing consent preserved; zero new acceptances or funding acknowledgments fabricated; anonymous/authenticated RPC execution denied and service-role acceptance enabled. Beta cap remains 10000000 microdollars. Existing users must accept the current agreements on the new dashboard before inference; existing server-funded requests require the separate acknowledgment. No public launch approval or spending increase.
+
+
+### M6.15 — public soft-launch cutover (owner approved; live acceptance pending)
+Owner explicitly approved the release plan and compliance sign-off on December 6, 2026. This records operator approval, not independently verified provider authorizations or legal certification. See [cutover and acceptance checklist](docs/m615-public-cutover.md). Production website configuration is separate from Preview; VPS/Discord Portal changes and live new-guild acceptance are required before recording full activation. Keep adult US eligibility, current assent, mandatory moderation, server authorization, explicit payer routing, disabled new-guild inference defaults and rollback controls. Launch estimated moderation allowance $100/month; retain ledger. No paid plans, marketing campaign, new migration or unrelated features. Defer discretionary infrastructure upgrades; monitor and document operational gaps during stabilization. M7 follows accepted public soft launch.
