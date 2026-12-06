@@ -21,15 +21,15 @@ const invite=(app:string)=>'https://discord.com/oauth2/authorize?client_id='+app
 const buttons=(c:Context,guild?:string)=>new ActionRowBuilder<ButtonBuilder>().addComponents(link('Dashboard',dash(guild)),link('Support',support()),link('Invite',invite(c.app)),link('Source',source),link('Privacy',site+'/privacy'));
 const text=(s:string)=>s.slice(0,1900);
 const safe=(s:string)=>s.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,100);
-const format=(s:Settings|undefined)=>s?'Enabled: '+s.enabled+'\nDefault model: '+(s.model?s.provider+' / '+s.model:'Not set')+'\nFunding: '+s.allowed_funding+' / default '+(s.funding_source??'not set')+'\nChannels: '+s.allowed_channels.length+'\nThread access: '+(s.thread_mode??'channel')+'\nMemory allowed: '+s.memory_enabled+'\nResponse character limit: '+(s.response_char_limit??2000)+'\nOptional models: '+s.allowed_models.length:'No server configuration. Run /setup.';
+const format=(s:Settings|undefined)=>s?'Enabled: '+s.enabled+'\nDefault model: '+(s.model?s.provider+' / '+s.model:'Not set')+'\nFunding: '+s.allowed_funding+' / default '+(s.funding_source??'not set')+'\nChannels: '+s.allowed_channels.length+'\nThread access: '+(s.thread_mode??'channel')+'\nMemory allowed: '+s.memory_enabled+'\nResponse character limit: '+(s.response_char_limit??2000)+'\nOptional models: '+s.allowed_models.length:'No server configuration. Run `/setup`.';
 const helpSections:Record<string,[string,string]> = {
- start:['Getting started','Use /setup if you manage the server. Add a provider key at the dashboard (never paste a key in Discord), configure channels, roles and a model. Review and accept the current agreements at chromatic.bot/agreement, complete live adult verification with /verify, then use /ask. Your provider may charge you.'],
- ai:['AI and models','/ask prompt [funding] [model] [private] — ask an approved model. /models — list compatible models. Mention the bot or use the configured prefix if enabled. Private replies do not use or save conversation memory. /ask-adult requires live adult verification, an age-restricted Discord channel and always replies privately.'],
- memory:['Memory','/memory mode:on|off|status|clear — personal preference or server history. /reset clears your saved context in this conversation only. Up to five exchanges per scope, 24 hours; clearing does not delete Discord messages.'],
- personal:['Personal account','/profile, /keys, /preferences funding, /usage scope:personal. Manage credentials and account deletion on the website. No API keys in Discord.'],
- admin:['Server administration','/setup, /diagnose, /config view|enable|disable|channel|role|model|funding|prefix|memory|instructions|limits|threads|visibility|clear-memory, /usage scope:server. Manage Server is required.'],
- trouble:['Troubleshooting','/status checks service and configuration. If access is denied, check approved channels and roles, selected funding, provider keys and model. /verify for live age and permission settings. /support for help; /report for abuse or safety concerns. Never share keys or private prompts.'],
- about:['About','Open-source AGPL-3.0-only AI access for Discord. /about, /invite, /dashboard, /privacy, /ping. BYOK; no automatic payer fallback.']
+ start:['Getting started','Use `/setup` if you manage the server. Add a provider key at the dashboard (never paste a key in Discord), configure channels, roles and a model. Review and accept the current agreements at chromatic.bot/agreement, complete live adult verification with `/verify`, then use `/ask`. Your provider may charge you.'],
+ ai:['AI and models','`/ask prompt [funding] [model] [private]` — ask an approved model. `/models` — list compatible models. Mention the bot or use the configured prefix if enabled. Private replies do not use or save conversation memory. `/ask-adult` requires live adult verification, an age-restricted Discord channel and always replies privately.'],
+ memory:['Memory','`/memory mode:on|off|status|clear` — personal preference or server history. `/reset` clears your saved context in this conversation only. Up to five exchanges per scope, 24 hours; clearing does not delete Discord messages.'],
+ personal:['Personal account','`/profile`, `/keys`, `/preferences funding`, `/usage scope:personal`. Manage credentials and account deletion on the website. No API keys in Discord.'],
+ admin:['Server administration','`/setup`, `/diagnose`, `/config view|enable|disable|channel|role|model|funding|prefix|memory|instructions|limits|threads|visibility|clear-memory`, `/usage scope:server`. Manage Server is required.'],
+ trouble:['Troubleshooting','`/status` checks service and configuration. If access is denied, check approved channels and roles, selected funding, provider keys and model. `/verify` for live age and permission settings. `/support` for help; `/report` for abuse or safety concerns. Never share keys or private prompts.'],
+ about:['About','Open-source AGPL-3.0-only AI access for Discord. `/about`, `/invite`, `/dashboard`, `/privacy`, `/ping`. BYOK; no automatic payer fallback.']
 };
 function help(c:Context,user:string,admin:boolean,section='start'){
  const [title,description]=helpSections[section]??helpSections.start;
@@ -58,7 +58,7 @@ async function check(c:Context,i:ChatInputCommandInteraction|Component,s:Setting
 }
 export async function handleHelpSelect(i:StringSelectMenuInteraction,c:Context){
  if(!i.customId.startsWith('ch:help:'))return false;
- if(i.customId!=='ch:help:'+i.user.id){await i.reply({content:'Run /help to open your own menu.',flags:64});return true;}
+ if(i.customId!=='ch:help:'+i.user.id){await i.reply({content:'Run `/help` to open your own menu.',flags:64});return true;}
  await i.deferUpdate();const admin=await liveAdmin(i).catch(()=>false);
  const section=i.values[0];await i.editReply(help(c,i.user.id,admin,section==='admin'&&!admin?'start':section));return true;
 }
@@ -69,19 +69,19 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
  const reply=async(s:string)=>{await i.editReply({content:text(s),allowedMentions:noMentions});};
  const admin=adminCommands.has(name)||name==='usage'&&i.options.getString('scope')==='server';
  if(admin&&!await liveAdmin(i)){await reply('Manage Server permission is required.');return true;}
- if(name==='verify'){await i.editReply({content:'Hosted inference requires live adult verification and AI Chat permission. Adult-only requests require /ask-adult in an age-restricted channel. Test results never unlock adult privileges.',components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Age & permissions',site+'/verify'))],allowedMentions:noMentions});return true;}
+ if(name==='verify'){await i.editReply({content:'Hosted inference requires live adult verification and AI Chat permission. Adult-only requests require `/ask-adult` in an age-restricted channel. Test results never unlock adult privileges.',components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Age & permissions',site+'/verify'))],allowedMentions:noMentions});return true;}
  if(name==='report'){await reply('Report Chromatic abuse or inappropriate output privately to support@chromatic.bot. Include the Discord message link, approximate time and brief description when safe. Do not forward illegal material, API keys or sensitive transcripts. Use Discord reporting for violations of its rules. Appeals about blocked requests or suspensions may use the same email.');return true;}
  if(name==='consent'){
   const accept=i.options.getBoolean('accept');
   if(accept===false){await c.db.rpc<boolean>('m66_consent',{p_user:user,p_accept:false});await reply('Authorization withdrawn. Saved conversation history cleared. Future inference is blocked until you accept the current agreements again. Prior provider processing and charges are unaffected.');return true;}
   const rows=await c.db.rows<{policy_version:string;legal_version:string|null;us_declared:boolean}>('moderation_consents',{user_id:user},{select:'policy_version,legal_version,us_declared'});
-  await reply('Current agreement '+LEGAL_VERSION+': '+(currentAssent(rows[0])?'Accepted':'Not accepted')+'\nReview and explicitly accept at '+site+'/agreement. OpenAI performs mandatory input, context and output safety checks even for Claude. Your selected provider receives inference. Provider charges can apply even if output is withheld. Use /consent accept:false to withdraw and clear saved memory.');return true;
+  await reply('Current agreement '+LEGAL_VERSION+': '+(currentAssent(rows[0])?'Accepted':'Not accepted')+'\nReview and explicitly accept at '+site+'/agreement. OpenAI performs mandatory input, context and output safety checks even for Claude. Your selected provider receives inference. Provider charges can apply even if output is withheld. Use `/consent accept:false` to withdraw and clear saved memory.');return true;
  }
  if(name==='help'){await i.editReply(help(c,user,await liveAdmin(i).catch(()=>false)));return true;}
  if(name==='ping'){await reply('Chromatic is responding. Discord gateway heartbeat: '+Math.max(0,Math.round(c.client.ws.ping))+' ms.');return true;}
  if(name==='about'){await i.editReply({content:'chromatic · Discord AI assistant\nOpen source (AGPL-3.0-only). BYOK AI access; provider charges are separate. Runtime: '+c.mode,components:[buttons(c)],allowedMentions:noMentions});return true;}
  if(name==='invite'||name==='dashboard'||name==='support'||name==='privacy'){
-  const messages:Record<string,string>={invite:'Invite Chromatic using least-privilege permissions. Hosted access is subject to release mode.',dashboard:'Manage your account, providers and servers on the authenticated website.',support:'Get help via the support server or contact support@chromatic.bot privately for support, privacy, abuse or security concerns. Never send API keys or post private information publicly.',privacy:'Prompts, instructions and selected context go to OpenAI for mandatory safety checks even for Claude; generated output is also checked. The selected provider receives inference. Use /consent to review or authorize. Optional saved context expires after 24 hours; Discord messages are not deleted by memory commands. Private contact: support@chromatic.bot. See the Privacy Notice and Terms of Service: '+site+'/terms'};
+  const messages:Record<string,string>={invite:'Invite Chromatic using least-privilege permissions. Hosted access is subject to release mode.',dashboard:'Manage your account, providers and servers on the authenticated website.',support:'Get help via the support server or contact support@chromatic.bot privately for support, privacy, abuse or security concerns. Never send API keys or post private information publicly.',privacy:'Prompts, instructions and selected context go to OpenAI for mandatory safety checks even for Claude; generated output is also checked. The selected provider receives inference. Use `/consent` to review or authorize. Optional saved context expires after 24 hours; Discord messages are not deleted by memory commands. Private contact: support@chromatic.bot. See the Privacy Notice and Terms of Service: '+site+'/terms'};
   await i.editReply({content:messages[name],components:[buttons(c)],allowedMentions:noMentions});return true;
  }
  if(name==='keys'||name==='profile'){
@@ -103,12 +103,12 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
   await reply((server?'Server':'Personal')+' usage · '+days+' day(s)\nAttempts: '+sum('requests')+'\nSuccessful: '+sum('successes')+'\nKnown input tokens: '+sum('input_tokens')+'\nKnown output tokens: '+sum('output_tokens')+'\nUnknown usage records: '+sum('unknown')+'\nNot a provider invoice. More: '+dash(server?guild:undefined));return true;
  }
  const s=await current(c,guild);
- if(name==='status'){const service=await c.db.rows<{inference_enabled:boolean}>('service_controls',{singleton:'true'},{select:'inference_enabled'});const age=await liveAccess(c.db,user).then(a=>a.adult?'Verified adult; /ask-adult available in age-restricted channels':a.sessionId?'General profile; AI Chat permitted':'Verification required').catch(eligibilityMessage);await reply('Age and permissions: '+age+'\nChromatic mode: '+c.mode+'\n'+(c.serviceDisabled||service.length!==1||!service[0].inference_enabled?'Inference paused by operator.':'Service inference switch is on.')+'\n'+format(s)+'\nRun /diagnose as a server manager for details.');return true;}
+ if(name==='status'){const service=await c.db.rows<{inference_enabled:boolean}>('service_controls',{singleton:'true'},{select:'inference_enabled'});const age=await liveAccess(c.db,user).then(a=>a.adult?'Verified adult; `/ask-adult` available in age-restricted channels':a.sessionId?'General profile; AI Chat permitted':'Verification required').catch(eligibilityMessage);await reply('Age and permissions: '+age+'\nChromatic mode: '+c.mode+'\n'+(c.serviceDisabled||service.length!==1||!service[0].inference_enabled?'Inference paused by operator.':'Service inference switch is on.')+'\n'+format(s)+'\nRun `/diagnose` as a server manager for details.');return true;}
  if(name==='setup'){await renderSetup(i,c,'overview');return true;}
  if(name==='diagnose'){
   const checks=await check(c,i,s);
-  const eligibility=await liveAccess(c.db,user).then(a=>({status:a.sessionId?'Live chat permitted':'Verification required',memory:a.memory?'Permitted by k-ID (also requires opt-in and server permission)':'Not permitted by live eligibility'})).catch(()=>({status:'Not confirmed; review /verify',memory:'Not confirmed'}));
-  const guide='\n\nYour live eligibility: '+eligibility.status+'\nYour AI Memory: '+eligibility.memory+'\nModeration: '+safetyHealth()+'\nVisibility: '+(s?.response_visibility??'unknown')+'\nThese are configuration and recent runtime checks, not a paid provider test. Use /ask private:true for a stateless test. Operators can run npm run check:moderation in the bot container.';
+  const eligibility=await liveAccess(c.db,user).then(a=>({status:a.sessionId?'Live chat permitted':'Verification required',memory:a.memory?'Permitted by k-ID (also requires opt-in and server permission)':'Not permitted by live eligibility'})).catch(()=>({status:'Not confirmed; review `/verify`',memory:'Not confirmed'}));
+  const guide='\n\nYour live eligibility: '+eligibility.status+'\nYour AI Memory: '+eligibility.memory+'\nModeration: '+safetyHealth()+'\nVisibility: '+(s?.response_visibility??'unknown')+'\nThese are configuration and recent runtime checks, not a paid provider test. Use `/ask private:true` for a stateless test. Operators can run npm run check:moderation in the bot container.';
   await i.editReply({content:text(checks+guide),components:[new ActionRowBuilder<ButtonBuilder>().addComponents(link('Server dashboard',dash(guild)),link('Help',source+'/blob/main/docs/commands.md'))],allowedMentions:noMentions});return true;
  }
  if(name==='models'){
@@ -116,7 +116,7 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
   const ch=await i.guild!.channels.fetch(i.channelId);const parent=ch?.isThread()?ch.parentId:null;
   if(!maySuggest(s,parent??i.channelId,[...member.roles.cache.keys()],roles,!c.serviceDisabled&&service[0]?.inference_enabled===true)||parent&&(s.thread_mode!=='both'&&s.thread_mode!=='threads')||!parent&&s.thread_mode==='threads'){await reply('No models available here. Check channel and role permissions or ask an administrator.');return true;}
   const lines=[];for(const f of fundingSuggestions(s.allowed_funding,'')){const keys=await keyProviders(c,f.value==='guild'?'guild':'user',f.value==='guild'?guild:user);lines.push(f.name+': '+(modelSuggestions(s,'',f.value,keys).map(m=>m.name).join(', ')||'No compatible configured credential'));}
-  await reply(lines.join('\n')+'\nPreferred payer: '+(pref[0]?.preferred_funding??'Server default')+'. Personal model preference: '+(pref[0]?.preferred_model??'Server default')+'. Search the /ask model field for all permitted choices. Key presence does not guarantee provider availability.');return true;
+  await reply(lines.join('\n')+'\nPreferred payer: '+(pref[0]?.preferred_funding??'Server default')+'. Personal model preference: '+(pref[0]?.preferred_model??'Server default')+'. Search the `/ask` model field for all permitted choices. Key presence does not guarantee provider availability.');return true;
  }
  const sub=i.options.getSubcommand();
  if(sub==='visibility'){const v=i.options.getString('mode',true);if(!['public','private','private-only'].includes(v)||!await liveAdmin(i)){await reply('Invalid setting or permission denied.');return true;}await c.db.rpc('m67_visibility',{p_guild:guild,p_mode:v});await reply('Response visibility saved: '+v+'.');return true;}
@@ -145,7 +145,7 @@ export async function handleExtra(i:ChatInputCommandInteraction,c:Context){
  }else throw Error('Unknown config command');
  if(!await liveAdmin(i)){await reply('Manage Server permission is required.');return true;}
  const result=await c.db.rpc<{ok:boolean;reason?:string}>('m65_config',{p_guild:guild,p_action:action,p_patch:patch,p_target:target,p_value:value,p_rpm:rpm});
- await reply(result.ok?'Saved. '+(sub==='prefix'&&!c.prefixEnabled?'Prefix is currently disabled by the hosting operator. ':'')+'Use /config view or /diagnose to review.':(result.reason??'Configuration rejected.'));
+ await reply(result.ok?'Saved. '+(sub==='prefix'&&!c.prefixEnabled?'Prefix is currently disabled by the hosting operator. ':'')+'Use `/config view` or `/diagnose` to review.':(result.reason??'Configuration rejected.'));
  return true;
 }
 
@@ -165,13 +165,13 @@ async function renderSetup(i:ChatInputCommandInteraction|Component,c:Context,ste
   rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(link('Server provider settings',dash(guild)+'#providers'),link('My provider settings',dash()+'#credentials')));
  }else if(step==='model'){
   desc='Choose a supported default model. The provider account must permit this model; configuration does not prove live access.';
-  desc+=' The menus contain different model groups; /config model supports search. Deprecated models may retire soon.';
+  desc+=' The menus contain different model groups; `/config model` supports search. Deprecated models may retire soon.';
   modelChoiceGroups.forEach((group,n)=>rows.push(choices(i,'model-'+n,group.map(x=>({label:x.name,value:x.value})))));
  }else if(step==='channel'){
-  desc='Select one permitted text or announcement channel to add. Repeat for more channels. Remove with /config channel action:remove.';
+  desc='Select one permitted text or announcement channel to add. Repeat for more channels. Remove with `/config channel action:remove`.';
   rows.push(new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(new ChannelSelectMenuBuilder().setCustomId(setupId(i,'channel')).setPlaceholder('Add an allowed channel').addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement).setMinValues(1).setMaxValues(1)));
  }else if(step==='role'){
-  desc='Select one role to allow; this replaces any existing policy for that role. Deny rules override other allows. Use /config role for deny, remove or rate limits.';
+  desc='Select one role to allow; this replaces any existing policy for that role. Deny rules override other allows. Use `/config role` for deny, remove or rate limits.';
   rows.push(new ActionRowBuilder<RoleSelectMenuBuilder>().addComponents(new RoleSelectMenuBuilder().setCustomId(setupId(i,'role')).setPlaceholder('Allow a role').setMinValues(1).setMaxValues(1)));
  }else if(step==='memory'){
   desc='Permit individual opt-in to five saved exchanges per scope, expiring after 24 hours. Turning this off clears saved server history.';
@@ -180,13 +180,13 @@ async function renderSetup(i:ChatInputCommandInteraction|Component,c:Context,ste
   desc='Choose whether selected parent channels, their threads, or both can be used. Grant Send Messages in Threads separately.';
   rows.push(choices(i,'threads',[{label:'Channel only',value:'channel'},{label:'Channel and threads',value:'both'},{label:'Threads only',value:'threads'}]));
  }else if(step==='limits'){
-  desc='Safe default limits apply to new settings. Existing limits are never reset by setup. Use /config limits to edit one field or use the dashboard.';
+  desc='Safe default limits apply to new settings. Existing limits are never reset by setup. Use `/config limits` to edit one field or use the dashboard.';
   rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(link('Server limits',dash(guild)+'#limits')));
  }else if(step==='enable'){
   desc='Review before enabling. Model, channels, role policy and valid funding are required. For server default funding, a server key must be configured. Enabling does not bypass release mode or the global kill switch.\n'+await check(c,i,s);
   rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(setupId(i,'enable')).setLabel('Enable inference').setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId(setupId(i,'disable')).setLabel('Disable inference').setStyle(ButtonStyle.Danger)));
  }else{
-  desc='Configure Chromatic one step at a time using the menu. Each selection saves that setting immediately. Run /setup again to resume, or use /config for individual changes. No inference or provider credits are used by this wizard.\n\n'+await check(c,i,s);
+  desc='Configure Chromatic one step at a time using the menu. Each selection saves that setting immediately. Run `/setup` again to resume, or use `/config` for individual changes. No inference or provider credits are used by this wizard.\n\n'+await check(c,i,s);
   rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(link('Server dashboard',dash(guild)),link('Command guide',site+'/commands')));
  }
  const title=setupSteps.find(([key])=>key===step)?.[1]??'Overview';
@@ -195,9 +195,9 @@ async function renderSetup(i:ChatInputCommandInteraction|Component,c:Context,ste
 export async function handleSetupComponent(i:Component,c:Context){
  if(!i.customId.startsWith('ch:setup:'))return false;
  const [, ,owner,guild,action]=i.customId.split(':');
- if(owner!==i.user.id||guild!==i.guildId){await i.reply({content:'Run /setup to open your own menu.',flags:64});return true;}
+ if(owner!==i.user.id||guild!==i.guildId){await i.reply({content:'Run `/setup` to open your own menu.',flags:64});return true;}
  await i.deferUpdate();
- if(!await liveAdmin(i)){await i.editReply({content:'Manage Server permission is required. Run /setup after restoring access.',embeds:[],components:[]});return true;}
+ if(!await liveAdmin(i)){await i.editReply({content:'Manage Server permission is required. Run `/setup` after restoring access.',embeds:[],components:[]});return true;}
  if(action==='step'&&i.isStringSelectMenu()){const step=i.values[0];await renderSetup(i,c,setupSteps.some(([key])=>key===step)?step:'overview');return true;}
  let op='patch',target:string|null=null,value:string|null=null,patch:Record<string,unknown>={};
  if(action==='funding'&&i.isStringSelectMenu()){const [mode,payer]=i.values[0].split(':');if(!['both','personal','guild'].includes(mode)||!['personal','guild'].includes(payer))throw Error('Invalid funding');patch={allowed_funding:mode,funding_source:payer};}

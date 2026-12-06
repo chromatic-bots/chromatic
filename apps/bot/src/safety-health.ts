@@ -7,4 +7,4 @@ export function safetyHealth(now=Date.now()){
  return latest.available?'Recent runtime check completed':'Recent runtime check unavailable';
 }
 const publicQuotaMessages=new Set(['Please wait for your cooldown to finish.','Your request rate limit has been reached.','A role request rate limit has been reached.','The server or service request limit has been reached.','An active request already occupies the available capacity.','The configured token budget has been reached.']);
-export function prefixFailure(message:string){return publicQuotaMessages.has(message)?message:'Request unavailable. Use /ask for private diagnostic details.';}
+export function prefixFailure(message:string){return publicQuotaMessages.has(message)?message:'Request unavailable. Use `/ask` for private diagnostic details.';}
