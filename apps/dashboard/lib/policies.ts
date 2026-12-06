@@ -3,7 +3,7 @@ export type PolicySection={id:string;title:string;paragraphs:string[]};
 export type PolicyDocument={title:string;description:string;sections:PolicySection[];links:{label:string;href:string}[]};
 export type PolicyKind='terms'|'privacy'|'acceptable-use'|'subprocessors';
 export const policyUpdated="December 5, 2026";
-export const policyNotice="Hosted service policy version 2026-12-05-v1. Applies to authorized hosted use upon acceptance; availability is subject to provider authorization, legal review and explicit release approval. Independent self-hosted instances are not governed by these hosted terms.";
+export const policyNotice="Hosted service policy version 2026-12-05-v1. Applies to authorized hosted use upon acceptance; public availability is subject to provider authorization, legal review and explicit release approval. Independent self-hosted instances are not governed by these hosted terms.";
 export const policies:Record<PolicyKind,PolicyDocument>={
   "terms": {
     "title": "Terms of Service and acceptable use",
