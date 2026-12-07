@@ -6,3 +6,5 @@ dist/
 
 # ITF proprietary freeware: licensed web use, no redistribution in the source repository.
 /apps/dashboard/public/fonts/itf/
+
+.azure-build/

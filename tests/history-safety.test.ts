@@ -66,5 +66,5 @@ test('educational continuation retains fully reviewed history; output still scre
 test('prefix reveals only fixed quota errors, never private eligibility or safety details',()=>{
  assert.equal(prefixFailure('Your request rate limit has been reached.'),'Your request rate limit has been reached.');
  assert.equal(prefixFailure('Please wait for your cooldown to finish.'),'Please wait for your cooldown to finish.');
- assert.equal(prefixFailure('AI Chat is not permitted'),'Request unavailable. Use /ask for private diagnostic details.');
+ assert.equal(prefixFailure('AI Chat is not permitted'),'Request unavailable. Use `/ask` for private diagnostic details.');
 });

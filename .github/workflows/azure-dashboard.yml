@@ -1,0 +1,56 @@
+name: Azure dashboard deployment
+# M6.16: manual only until Azure cutover is accepted. Do not enable a second
+# Deployment Center-generated workflow or deploy from pull requests.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: azure-dashboard-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: azure-production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+      NEXT_PUBLIC_KID_LIVE_BASE_URL: https://kai-api.k-id.com/fapi/v1
+      NEXT_PUBLIC_KID_LIVE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_KID_LIVE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate public build configuration
+        run: |
+          test -n "$AZURE_WEBAPP_NAME"
+          case "$NEXT_PUBLIC_KID_LIVE_PUBLISHABLE_KEY" in
+            kgp_live_?*) ;;
+            *) echo 'Set the live k-ID publishable key as an environment variable in GitHub.'; exit 1;;
+          esac
+      - run: npm run check:secrets
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: bash scripts/package-azure-dashboard.sh
+      - run: bash scripts/smoke-azure-dashboard.sh
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy prebuilt dashboard
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          package: .azure-build/dashboard.zip
+      - name: Logout
+        if: always()
+        run: az logout || true

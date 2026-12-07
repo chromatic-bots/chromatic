@@ -1,6 +1,6 @@
 # chromatic — PROJECT.md
 
-Status: M6.15 public soft-launch cutover approved by owner; deployment and new-guild acceptance pending | 2026-12-06 | Repository: chromatic-bots/chromatic (public)
+Status: M6.16 Azure hosting migration approved; repository preparation, deployment and acceptance in progress | 2026-12-07 | Repository: chromatic-bots/chromatic (public)
 
 ## Mission and working agreement
 
@@ -433,3 +433,7 @@ Production migration 20261205233724_m6143_legal_assent applied following success
 
 ### M6.15 — public soft-launch cutover (owner approved; live acceptance pending)
 Owner explicitly approved the release plan and compliance sign-off on December 6, 2026. This records operator approval, not independently verified provider authorizations or legal certification. See [cutover and acceptance checklist](docs/m615-public-cutover.md). Production website configuration is separate from Preview; VPS/Discord Portal changes and live new-guild acceptance are required before recording full activation. Keep adult US eligibility, current assent, mandatory moderation, server authorization, explicit payer routing, disabled new-guild inference defaults and rollback controls. Launch estimated moderation allowance $100/month; retain ledger. No paid plans, marketing campaign, new migration or unrelated features. Defer discretionary infrastructure upgrades; monitor and document operational gaps during stabilization. M7 follows accepted public soft launch.
+
+
+### M6.16 — Azure dashboard hosting migration (owner approved)
+Owner created the Azure Linux Web App on December 7. Replace Vercel hosting only after successful Azure deployment and canonical domain acceptance. M6.16.2 adds a standalone monorepo package, CI smoke checks, manual OIDC deployment workflow and command-format assertion correction. M6.16.3 authentication, M6.16.4 staging checks, M6.16.5 DNS/TLS, M6.16.6 policy/documentation and M6.16.7 final production acceptance remain pending. Preserve current production database, bot, keys and all safety gates. See [migration runbook](docs/m616-azure-hosting.md). M7 remains post-migration.

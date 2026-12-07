@@ -57,3 +57,7 @@ The dashboard build and dev scripts fetch the official Satoshi and Switzer varia
 
 ## Hosted policies and compliance
 [Terms](docs/terms.md) · [Privacy](docs/privacy.md) · [Acceptable use](docs/acceptable-use.md) · [Third-party processing](docs/subprocessors.md). Hosted inference requires explicit current agreements at /agreement, live verified adult eligibility, and server policy. Shared funding requires server acknowledgment. See [prelaunch compliance review](docs/m6142-compliance.md); do not enable public approval flags until account-specific authorizations and qualified review are complete.
+
+## Azure dashboard hosting migration
+
+The owner-approved M6.16 migration is in progress. See [Azure deployment and acceptance](docs/m616-azure-hosting.md). The existing Vercel deployment remains the rollback host until cutover is accepted. Use the manual Azure workflow after configuring OIDC; no production server secrets belong in GitHub build inputs.

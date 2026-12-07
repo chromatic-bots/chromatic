@@ -1,7 +1,10 @@
 import type {NextConfig} from 'next';
+import {resolve} from 'node:path';
 const production=process.env.NODE_ENV==='production';
 const config:NextConfig={
  poweredByHeader:false,
+ // Keep the existing managed-host build unchanged; Azure packages the monorepo trace.
+ ...(process.env.CHROMATIC_AZURE_BUILD==='1'?{output:'standalone' as const,outputFileTracingRoot:resolve(process.cwd(),'../..')}:{}),
  async headers(){const baseHeaders=[
   {key:'X-Content-Type-Options',value:'nosniff'},
   {key:'X-Frame-Options',value:'DENY'},
