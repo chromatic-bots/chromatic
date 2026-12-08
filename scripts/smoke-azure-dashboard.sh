@@ -23,6 +23,15 @@ for path in /terms /privacy /subprocessors /brand.svg /fonts/itf/satoshi-variabl
   curl --fail --silent --max-time 10 "http://127.0.0.1:3109$path" -o /dev/null
 done
 test "$(curl --silent --max-time 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:3109/verify/test)" = 404
+# Check the canonical redirect with the exact host and query; unrelated hosts stay local.
+test "$(curl --silent --max-time 10 -H 'Host: www.chromatic.bot' -o /dev/null -w '%{http_code} %{redirect_url}' 'http://127.0.0.1:3109/privacy?source=smoke')" = '308 https://chromatic.bot/privacy?source=smoke'
+test "$(curl --silent --max-time 10 -H 'Host: chromatic.bot' -o /dev/null -w '%{http_code}' http://127.0.0.1:3109/privacy)" = 200
+test "$(curl --silent --max-time 10 -H 'Host: wwwXchromaticXbot' -o /dev/null -w '%{http_code}' http://127.0.0.1:3109/privacy)" = 200
+for path in /privacy /subprocessors; do
+  curl --fail --silent --max-time 10 "http://127.0.0.1:3109$path" -o "$tmp/policy.html"
+  grep -q 'Microsoft Azure App Service' "$tmp/policy.html"
+  grep -q 'December 7, 2026' "$tmp/policy.html"
+done
 # Check the packaged Next static assets, not just the HTML.
 asset="$(grep -oE '/_next/static/[^" ]+\.css' "$tmp/home.html" | head -n 1 || true)"
 test -n "$asset"

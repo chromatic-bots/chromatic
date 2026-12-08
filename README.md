@@ -60,4 +60,4 @@ The dashboard build and dev scripts fetch the official Satoshi and Switzer varia
 
 ## Azure dashboard hosting migration
 
-The owner-approved M6.16 migration is in progress. See [Azure deployment and acceptance](docs/m616-azure-hosting.md). The existing Vercel deployment remains the rollback host until cutover is accepted. Use the manual Azure workflow after configuring OIDC; no production server secrets belong in GitHub build inputs.
+The owner-approved M6.16 migration to Microsoft Azure App Service is in progress; the first Azure deployment passed, and final public acceptance remains pending. See [Azure deployment and acceptance](docs/m616-azure-hosting.md). Vercel is retained temporarily as a rollback host; DNS may already point to Azure. Do not retire it until final acceptance. Use the manual Azure workflow after configuring OIDC; no production server secrets belong in GitHub build inputs.

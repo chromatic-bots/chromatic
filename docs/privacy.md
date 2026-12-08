@@ -1,6 +1,6 @@
 # Privacy Notice
 
-Last revised: December 5, 2026
+Last revised: December 7, 2026
 
 Hosted service policy version 2026-12-05-v1. Applies to authorized hosted use upon acceptance; public availability is subject to provider authorization, legal review and explicit release approval. Independent self-hosted instances are not governed by these hosted terms.
 
@@ -40,6 +40,10 @@ Operational metadata includes Discord identifiers, model, provider, token counts
 
 We retain request IDs, guild, channel, user and role identifiers, payer, provider/model, reservation/settlement status, token estimates, timestamps and latency for admission, accounting and abuse prevention. The monthly moderation ledger contains aggregate estimated spend and call counts, with approximately twelve prior months retained; it does not contain account IDs or prompts. The bot's rotating operational logs include request IDs, safety outcomes/categories, policy/profile versions, error codes and timings, not deliberately raw prompts or keys. Hosts may collect network, IP, device, access, security or diagnostic logs according to their services. Email support records may contain information you choose to provide and are retained as reasonably necessary for resolution, security and legal obligations. Do not send keys or sensitive transcripts.
 
+Microsoft Azure App Service is our designated website and dashboard host as of the December 7, 2026 hosting migration. Vercel was the previous website host and may temporarily remain available during migration, DNS propagation or rollback; it may retain historical operational records under its applicable terms. We will retire the old deployment after verification. The migration does not change the inference providers, Discord bot host or primary database.
+
+The Azure App Service application runs in a US region and handles HTTPS requests, Discord OAuth callbacks, dashboard sessions, account and server settings, transient submitted provider credentials, model discovery and age-assurance requests. The web application uses server-side configuration secrets to access the database and authorized external services; it does not intentionally log credentials, private prompts or verification documents. Microsoft may process network addresses, request metadata, service-generated diagnostics and support data to operate, secure and troubleshoot the hosting service, subject to applicable terms and configuration. Hosting infrastructure may retain logs or recovery copies beyond an application deletion; region selection does not guarantee that all support or diagnostic processing stays in that region.
+
 ## 6. Account and data deletion
 
 Account deletion removes personal credentials, preferences, stored memory and sessions; recent operational records remain temporarily for quota integrity. Live age assurance uses k-ID, including its web bot check, and Chromatic stores only a session or challenge reference, coarse adult-proof and permission flags, and check time. k-ID handles verification details under its own notices. Removing live verification or deleting the Chromatic account requests deletion of the linked live k-ID session; unresolved challenges or provider failures may require support to complete deletion. Test and live records are separate; test session detachment does not delete the external test session. Hosted inference requires confirmed live adult eligibility and AI Chat permission; removing verification disables inference without retaining a verification tombstone. Adults may use the age-restricted private command when eligible. Deletion from Chromatic does not delete Discord messages, provider records or copies retained by others. Backups, bounded cleanup, incident evidence and legally required records may persist beyond deletion; backup retention and recovery must be verified before public rollout. Server credentials and settings belong to the server configuration, not a deleting individual account. Server uninstall removes shared credentials and saved memory; residual configuration and usage metadata may remain.
@@ -63,5 +67,8 @@ We use data to authenticate, verify eligibility, operate authorized inference, e
 - [Anthropic privacy center](https://privacy.claude.com/)
 - [k-ID Kai Terms](https://k-id.com/kai/terms-of-service)
 - [k-ID Kai Privacy Policy](https://k-id.com/kai/privacy-policy)
+- [Microsoft Privacy Statement](https://www.microsoft.com/en-us/privacy/privacystatement)
+- [Microsoft Products and Services Data Protection Addendum (DPA)](https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA)
+- [Vercel legal (former host)](https://vercel.com/legal)
 
 [Terms of Service and acceptable use](terms.md) · [Acceptable Use and Safety Policy](acceptable-use.md) · [Third-party processing and service providers](subprocessors.md)

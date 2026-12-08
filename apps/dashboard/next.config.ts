@@ -5,6 +5,7 @@ const config:NextConfig={
  poweredByHeader:false,
  // Keep the existing managed-host build unchanged; Azure packages the monorepo trace.
  ...(process.env.CHROMATIC_AZURE_BUILD==='1'?{output:'standalone' as const,outputFileTracingRoot:resolve(process.cwd(),'../..')}:{}),
+ async redirects(){return [{source:'/:path*',has:[{type:'host',value:'www\\.chromatic\\.bot'}],destination:'https://chromatic.bot/:path*',permanent:true}];},
  async headers(){const baseHeaders=[
   {key:'X-Content-Type-Options',value:'nosniff'},
   {key:'X-Frame-Options',value:'DENY'},

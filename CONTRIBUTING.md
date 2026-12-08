@@ -4,7 +4,7 @@ The canonical repository is https://github.com/chromatic-bots/chromatic. Contrib
 
 ## Branches and review
 
-- `main`: stable production releases; Vercel production and the VPS track this branch.
+- `main`: stable production releases; the Azure dashboard deployment workflow and VPS releases use this branch; Vercel is retained temporarily for rollback during M6.16.
 - `dev`: integration branch for upcoming development. Fork or branch from dev using `feat/*` or `fix/*`; target dev with pull requests.
 - Release through a reviewed dev-to-main pull request with passing CI and release-specific verification. Urgent `hotfix/*` branches may target main with review; merge the fix back to dev. Do not force-push shared branches or commit routine work directly to main.
 

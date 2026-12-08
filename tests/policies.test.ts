@@ -31,3 +31,14 @@ test('policy source and security references use the organization repository',()=
 test('retired provider is absent from public policies',()=>{for(const kind of ['terms','privacy','acceptable-use','subprocessors'] as const)assert.doesNotMatch(policyMarkdown(kind),/gemini/i);});
 
  test('policies include accurate operator, key handling, consent and jurisdiction disclosures',()=>{assert.match(policyMarkdown('terms'),/Brandon Thery/);assert.match(policyMarkdown('terms'),/United States/);assert.match(policyMarkdown('privacy'),/AES-256-GCM/);assert.match(policyMarkdown('privacy'),/not end-to-end encryption/);assert.match(policyMarkdown('subprocessors'),/DigitalOcean/);assert.match(policyMarkdown('acceptable-use'),/mixed-age/);});
+
+test('Azure hosting disclosure distinguishes current and former hosts without changing assent',()=>{
+ for(const kind of ['privacy','subprocessors'] as const){
+  const content=policyMarkdown(kind);
+  assert.match(content,/Last revised: December 7, 2026/);
+  for(const fragment of ['Microsoft Azure App Service','Vercel was the previous website host','DNS propagation or rollback','Discord OAuth','provider credentials','Microsoft Products and Services Data Protection Addendum'])assert.ok(content.includes(fragment),fragment);
+  assert.doesNotMatch(content,/Vercel hosts the website/);
+ }
+ assert.match(policyMarkdown('terms'),/Last revised: December 5, 2026/);
+ assert.match(policyNotice,/2026-12-05-v1/);
+});

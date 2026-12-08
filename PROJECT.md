@@ -1,6 +1,6 @@
 # chromatic — PROJECT.md
 
-Status: M6.16 Azure hosting migration approved; repository preparation, deployment and acceptance in progress | 2026-12-07 | Repository: chromatic-bots/chromatic (public)
+Status: M6.16.6 Azure hosting disclosures and canonical redirect prepared; public cutover and final acceptance pending | 2026-12-07 | Repository: chromatic-bots/chromatic (public)
 
 ## Mission and working agreement
 
@@ -437,3 +437,7 @@ Owner explicitly approved the release plan and compliance sign-off on December 6
 
 ### M6.16 — Azure dashboard hosting migration (owner approved)
 Owner created the Azure Linux Web App on December 7. Replace Vercel hosting only after successful Azure deployment and canonical domain acceptance. M6.16.2 adds a standalone monorepo package, CI smoke checks, manual OIDC deployment workflow and command-format assertion correction. M6.16.3 authentication, M6.16.4 staging checks, M6.16.5 DNS/TLS, M6.16.6 policy/documentation and M6.16.7 final production acceptance remain pending. Preserve current production database, bot, keys and all safety gates. See [migration runbook](docs/m616-azure-hosting.md). M7 remains post-migration.
+
+
+### M6.16.6 — Azure hosting disclosures and canonical redirect
+First Azure deployment succeeded (run 47945188123), signed-out tests accepted by owner. Owner reports DNS/TLS configured and Vercel DNS removed; main-site access remains restricted. Update public privacy and third-party processing notices and synchronized repository documents to identify Azure and historical/rollback Vercel processing; add fixed www-to-apex redirect and archive smoke tests. No change to legal assent version, database, inference gates, bot or stored credentials. Operator must review actual hosting/data-processing terms and whether renewed assent/notice is required before restoring public access; no independent legal certification. Deploy this revision and verify notices/TLS/redirect, then M6.16.7 authenticated acceptance and Vercel retirement. See docs/m616-azure-hosting.md.

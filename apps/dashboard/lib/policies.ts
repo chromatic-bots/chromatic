@@ -1,8 +1,9 @@
-// Shared hosted policies; update version, assent migration and repository Markdown together.
+// Shared hosted policies; update assent version and migration together for material agreement changes.
+// Hosting inventory revisions have independent document dates; do not silently change assent.
 export type PolicySection={id:string;title:string;paragraphs:string[]};
 export type PolicyDocument={title:string;description:string;sections:PolicySection[];links:{label:string;href:string}[]};
 export type PolicyKind='terms'|'privacy'|'acceptable-use'|'subprocessors';
-export const policyUpdated="December 5, 2026";
+export function policyUpdated(kind:PolicyKind):string{return kind==='privacy'||kind==='subprocessors'?'December 7, 2026':'December 5, 2026';}
 export const policyNotice="Hosted service policy version 2026-12-05-v1. Applies to authorized hosted use upon acceptance; public availability is subject to provider authorization, legal review and explicit release approval. Independent self-hosted instances are not governed by these hosted terms.";
 export const policies:Record<PolicyKind,PolicyDocument>={
   "terms": {
@@ -217,7 +218,9 @@ export const policies:Record<PolicyKind,PolicyDocument>={
         "title": "5. Operational records",
         "paragraphs": [
           "Operational metadata includes Discord identifiers, model, provider, token counts, funding, request outcome and latency. It is retained for approximately 30 days, subject to bounded cleanup and backup schedules, to enforce quotas and support usage reporting. Usage records are not provider invoices and may be incomplete when a request fails.",
-          "We retain request IDs, guild, channel, user and role identifiers, payer, provider/model, reservation/settlement status, token estimates, timestamps and latency for admission, accounting and abuse prevention. The monthly moderation ledger contains aggregate estimated spend and call counts, with approximately twelve prior months retained; it does not contain account IDs or prompts. The bot's rotating operational logs include request IDs, safety outcomes/categories, policy/profile versions, error codes and timings, not deliberately raw prompts or keys. Hosts may collect network, IP, device, access, security or diagnostic logs according to their services. Email support records may contain information you choose to provide and are retained as reasonably necessary for resolution, security and legal obligations. Do not send keys or sensitive transcripts."
+          "We retain request IDs, guild, channel, user and role identifiers, payer, provider/model, reservation/settlement status, token estimates, timestamps and latency for admission, accounting and abuse prevention. The monthly moderation ledger contains aggregate estimated spend and call counts, with approximately twelve prior months retained; it does not contain account IDs or prompts. The bot's rotating operational logs include request IDs, safety outcomes/categories, policy/profile versions, error codes and timings, not deliberately raw prompts or keys. Hosts may collect network, IP, device, access, security or diagnostic logs according to their services. Email support records may contain information you choose to provide and are retained as reasonably necessary for resolution, security and legal obligations. Do not send keys or sensitive transcripts.",
+          "Microsoft Azure App Service is our designated website and dashboard host as of the December 7, 2026 hosting migration. Vercel was the previous website host and may temporarily remain available during migration, DNS propagation or rollback; it may retain historical operational records under its applicable terms. We will retire the old deployment after verification. The migration does not change the inference providers, Discord bot host or primary database.",
+          "The Azure App Service application runs in a US region and handles HTTPS requests, Discord OAuth callbacks, dashboard sessions, account and server settings, transient submitted provider credentials, model discovery and age-assurance requests. The web application uses server-side configuration secrets to access the database and authorized external services; it does not intentionally log credentials, private prompts or verification documents. Microsoft may process network addresses, request metadata, service-generated diagnostics and support data to operate, secure and troubleshoot the hosting service, subject to applicable terms and configuration. Hosting infrastructure may retain logs or recovery copies beyond an application deletion; region selection does not guarantee that all support or diagnostic processing stays in that region."
         ]
       },
       {
@@ -280,6 +283,18 @@ export const policies:Record<PolicyKind,PolicyDocument>={
       {
         "label": "k-ID Kai Privacy Policy",
         "href": "https://k-id.com/kai/privacy-policy"
+      },
+      {
+        "label": "Microsoft Privacy Statement",
+        "href": "https://www.microsoft.com/en-us/privacy/privacystatement"
+      },
+      {
+        "label": "Microsoft Products and Services Data Protection Addendum (DPA)",
+        "href": "https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA"
+      },
+      {
+        "label": "Vercel legal (former host)",
+        "href": "https://vercel.com/legal"
       }
     ]
   },
@@ -397,7 +412,9 @@ export const policies:Record<PolicyKind,PolicyDocument>={
         "id": "hosting",
         "title": "6. Infrastructure",
         "paragraphs": [
-          "Vercel hosts the website, OAuth callbacks and server actions, including transient submitted credentials and verification requests. Supabase stores account and server settings, encrypted credentials and memory, hashed session records, eligibility references, assent and operational metadata. DigitalOcean hosts the bot runtime, which handles Discord requests, decrypts authorized credentials in memory and submits provider requests. Infrastructure vendors may have their own logs, backups, security and legal processing. GitHub hosts public source and CI; do not submit personal data or production keys to issues or source control. Fonts are downloaded from Fontshare at build time and served locally; visitors do not need to contact Fontshare for first-party fonts."
+          "Microsoft Azure App Service is our designated website and dashboard host as of the December 7, 2026 hosting migration. Vercel was the previous website host and may temporarily remain available during migration, DNS propagation or rollback; it may retain historical operational records under its applicable terms. We will retire the old deployment after verification. The migration does not change the inference providers, Discord bot host or primary database.",
+          "The Azure App Service application runs in a US region and handles HTTPS requests, Discord OAuth callbacks, dashboard sessions, account and server settings, transient submitted provider credentials, model discovery and age-assurance requests. The web application uses server-side configuration secrets to access the database and authorized external services; it does not intentionally log credentials, private prompts or verification documents. Microsoft may process network addresses, request metadata, service-generated diagnostics and support data to operate, secure and troubleshoot the hosting service, subject to applicable terms and configuration. Hosting infrastructure may retain logs or recovery copies beyond an application deletion; region selection does not guarantee that all support or diagnostic processing stays in that region.",
+          "Supabase stores account and server settings, encrypted credentials and memory, hashed session records, eligibility references, assent and operational metadata. DigitalOcean hosts the bot runtime, which handles Discord requests, decrypts authorized credentials in memory and submits provider requests. Infrastructure vendors may have their own logs, backups, security and legal processing. GitHub hosts public source and CI; do not submit personal data or production keys to issues or source control. Fonts are downloaded from Fontshare at build time and served locally; visitors do not need to contact Fontshare for first-party fonts."
         ]
       },
       {
@@ -438,7 +455,15 @@ export const policies:Record<PolicyKind,PolicyDocument>={
         "href": "https://discord.com/privacy"
       },
       {
-        "label": "Vercel legal",
+        "label": "Microsoft Privacy Statement",
+        "href": "https://www.microsoft.com/en-us/privacy/privacystatement"
+      },
+      {
+        "label": "Microsoft Products and Services Data Protection Addendum (DPA)",
+        "href": "https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA"
+      },
+      {
+        "label": "Vercel legal (former host)",
         "href": "https://vercel.com/legal"
       },
       {
@@ -458,5 +483,5 @@ export const policies:Record<PolicyKind,PolicyDocument>={
 };
 export function policyMarkdown(kind:PolicyKind):string{
  const p=policies[kind];
- return '# '+p.title+'\n\nLast revised: '+policyUpdated+'\n\n'+policyNotice+'\n\n'+p.sections.map(s=>'## '+s.title+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')+'\n\n## Related policies and references\n\n'+p.links.map(l=>'- ['+l.label+']('+l.href+')').join('\n')+'\n\n'+Object.keys(policies).filter(k=>k!==kind).map(k=>'['+policies[k as PolicyKind].title+']('+k+'.md)').join(' · ')+'\n';
+ return '# '+p.title+'\n\nLast revised: '+policyUpdated(kind)+'\n\n'+policyNotice+'\n\n'+p.sections.map(s=>'## '+s.title+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')+'\n\n## Related policies and references\n\n'+p.links.map(l=>'- ['+l.label+']('+l.href+')').join('\n')+'\n\n'+Object.keys(policies).filter(k=>k!==kind).map(k=>'['+policies[k as PolicyKind].title+']('+k+'.md)').join(' · ')+'\n';
 }
